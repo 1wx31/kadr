@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efece6">
+<title>KADR — съёмочная группа и актёры</title>
+<meta name="claude:search" content="Прототип платформы KADR для поиска съёмочной группы и актёров: каталог специалистов с фильтрами, открытые проекты с вакансиями и откликами, кабинет продюсера, срочный поиск и анкета профиля. Тёмный «кинозальный» дизайн: большие кадры проектов, коллаж, билет-виджет и пометки красной ручкой. Похоже на кастинговую площадку или биржу работников кино.">
+
+<meta name="description" content="KADR — платформа для поиска съёмочной группы и актёров: операторы, звукорежиссёры, художники, гримёры, гафферы, монтажёры и актёры с портфолио и свободными датами. Продюсер публикует проект, собирает отклики и утверждает команду.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23a8423c'/%3E%3Ctext x='16' y='25' font-family='Arial Black,Arial' font-weight='900' font-size='24' text-anchor='middle' fill='%231a1a1a'%3EK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Шрифты: все с русскими и казахскими буквами. Последние пять — для титров проектов и пометок «красной ручкой» -->
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Cormorant+Garamond:ital,wght@1,600&family=Cormorant+SC:wght@700&family=Bad+Script&family=PT+Mono&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="haze" aria-hidden="true"></div>
+
+<!-- Фильтры для «фото»-заглушек: размытие в движении и зерно -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="mblur" x="-30%" y="0" width="160%" height="100%"><feGaussianBlur stdDeviation="10 1"/></filter>
+  <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.2"/></filter>
+  <filter id="grit" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+</svg>
+
+<!-- ===== Верхнее меню ===== -->
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#home" aria-label="KADR — на главную">
+      <svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><rect class="lg-a" x="1" y="9" width="28" height="16" fill="#2c2a27"/><g transform="rotate(-12 1 8)"><rect class="lg-a" x="1" y="2" width="28" height="6" fill="#2c2a27"/><path class="lg-b" d="M6 2l4 6M14 2l4 6M22 2l4 6" stroke="#f4f1ea" stroke-width="2.6"/></g><circle cx="23.5" cy="17" r="3" fill="#a8423c"/></svg>
+      <span>KADR</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Разделы">
+      <a href="#specialists" data-v="specialists">Специалисты<sup class="cnt" id="nCrew"></sup></a>
+      <a href="#castings" data-v="castings">Открытые проекты<sup class="cnt" id="nProj"></sup></a>
+      <a href="#cabinet" data-v="cabinet">Кабинет продюсера</a>
+      <a href="#join" data-v="join">Мой профиль</a>
+      <a href="#settings" data-v="settings">Настройки</a>
+    </nav>
+    <a class="btn red sm urgent-btn" href="#urgent" data-v="urgent"><span class="burst" aria-hidden="true">!</span><i data-ic="bolt"></i>Срочный поиск</a>
+  </div>
+</header>
+
+<!-- Билет: показывает проект, который сейчас на экране. Клик — быстрый переход между проектами, «≡» — разделы сайта -->
+<div class="tk" id="tkt" aria-hidden="true">
+  <div class="tk-card">
+    <button class="tk-main" id="tkMain" type="button" aria-expanded="false" aria-controls="tkDrop" tabindex="-1">
+      <span class="tk-th" id="tkTh"></span>
+      <span class="tk-t"><small id="tkLabel">Сейчас в кадре</small><b id="tkTitle"></b></span>
+      <svg class="tk-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      <span class="tk-cells" id="tkCells"></span>
+    </button>
+    <button class="tk-menu" id="tkMenu" type="button" aria-label="Разделы сайта" aria-expanded="false" aria-controls="tkDrop" tabindex="-1"><i></i><i></i><i></i></button>
+  </div>
+  <div class="tk-drop" id="tkDrop" hidden></div>
+</div>
+
+<!-- ===== Нижнее меню для телефона ===== -->
+<nav class="tabbar" aria-label="Разделы">
+  <a href="#specialists" data-v="specialists"><i data-ic="users"></i>Каталог</a>
+  <a href="#castings" data-v="castings"><i data-ic="film"></i>Проекты</a>
+  <a href="#urgent" data-v="urgent" class="hot"><span class="burst sm" aria-hidden="true"></span><i data-ic="bolt"></i>Срочно</a>
+  <a href="#cabinet" data-v="cabinet"><i data-ic="clap"></i>Кабинет</a>
+  <a href="#join" data-v="join"><i data-ic="user"></i>Профиль</a>
+</nav>
+
+<main>
+
+<!-- ===== Главная ===== -->
+<section data-view="home">
+  <!-- Первый экран: светлая бумага, сетка кадров из проектов, большое KADR по центру и мелкие детали по углам -->
+  <div class="hero">
+    <div class="stage">
+      <div class="reel rv" id="hReel" aria-hidden="true"></div>
+      <div class="h-center">
+        <h1 class="kw"><span class="mark-word">KA<b>D</b>R</span><span class="vh-only"> — съёмочная группа и актёры</span></h1>
+        <p class="h-tag">Съёмочная группа и актёры — Алматы</p>
+      </div>
+      <div class="h-meta">
+        <p class="h-geo" aria-hidden="true">43°14′N 76°53′E <span>TC <span id="tc">00:00:00:00</span></span></p>
+        <a class="h-pill" href="#cabinet" id="hPost"><span class="rec"></span>Разместить проект</a>
+        <a class="h-news" href="#castings" id="hNews"></a>
+        <nav class="h-links" aria-label="Быстрые ссылки"><a href="#specialists">Каталог</a><a href="#castings">Проекты</a><a href="#urgent">Срочно</a></nav>
+      </div>
+    </div>
+    <div class="wrap h-low">
+      <div class="h-lead">
+        <p class="lead-big">Найдите оператора, звукорежиссёра, гримёра или актёра на свой проект</p>
+        <p class="sub">Профили с фото, портфолио, навыками, опытом и свободными датами. Продюсер видит отклики по каждой вакансии в одном месте, без переписок в чатах.</p>
+      </div>
+      <div class="h-arrow rv" aria-hidden="true"><em>начни отсюда</em><svg class="pen" viewBox="0 0 120 70" preserveAspectRatio="none"><path pathLength="1" d="M8 10c34-6 74 2 92 26 6 9 8 18 6 28m-14-12 14 13 9-17"/></svg></div>
+      <form class="search" id="hSearch">
+        <label><span>Кто нужен</span><select id="hRole"></select></label>
+        <label><span>Город</span><select id="hCity"></select></label>
+        <label><span>Свободен в дату</span><input type="date" id="hDate"></label>
+        <button class="btn" type="submit"><i data-ic="search"></i>Найти</button>
+      </form>
+      <div class="rchips" id="roleChips"></div>
+    </div>
+  </div>
+
+  <!-- Чёрная полоса: вызывной лист с цифрами, хлопушка, бегущая строка -->
+  <div class="band">
+    <div class="wrap callsheet">
+      <div class="cs"><span>В базе</span><b id="stCrew">0</b></div>
+      <div class="cs"><span>Проекты</span><b id="stProj">0</b></div>
+      <div class="cs rv"><span>Свободны сегодня</span><b id="stFree" class="r">0</b><svg class="pen pen-num" viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 8c20-4 46-5 70-3s32 3 42 0"/></svg></div>
+      <div class="cs"><span>Открытых вакансий</span><b id="stRoles">0</b></div>
+      <div class="cs code"><i class="barcode" aria-hidden="true"></i><span id="stDate"></span></div>
+    </div>
+    <div class="clapband" aria-hidden="true"></div>
+  </div>
+
+  <div class="sec">
+    <div class="wrap"><div class="sec-h"><span class="sn">(01)</span><h2>Сейчас ищут людей</h2><a class="btn ghost sm" href="#castings">Все проекты<i data-ic="arrow"></i></a></div></div>
+    <div class="frames" id="hProj"></div>
+  </div>
+  <div class="wrap">
+    <div class="sec">
+      <div class="sec-h"><span class="sn">(02)</span><h2>Свободны на этой неделе</h2><a class="btn ghost sm" href="#specialists">Вся база<i data-ic="arrow"></i></a></div>
+      <div class="grid" id="hFree"></div>
+      <p class="note" style="margin-top:18px">Люди, проекты и отзывы на сайте — примеры для демонстрации прототипа.</p>
+    </div>
+  </div>
+
+  <!-- Красный блок с отзывом из базы -->
+  <div class="quote" id="hQuote"></div>
+
+  <div class="paths-wrap">
+    <div class="wrap"><div class="sec-h"><span class="sn">(03)</span><h2>Для продюсеров и специалистов</h2></div></div>
+    <div class="paths">
+      <div class="path p1"><span class="tag-sq">Сцена 03 / А</span><h3>Продюсерам и режиссёрам</h3><ul><li>Проект с адресом, описанием и требованиями к каждой вакансии</li><li>Отклики по вакансиям: шорт-лист, утверждение, отказ</li><li>Подбор свободных людей из базы и срочный поиск</li></ul><a class="btn light" href="#cabinet">Открыть кабинет<i data-ic="arrow"></i></a></div>
+      <div class="path p2"><span class="tag-sq">Сцена 03 / Б</span><h3>Съёмочной группе и актёрам</h3><ul><li>Один профиль вместо десятка сообщений: фото, портфолио, опыт</li><li>Свободные даты, чтобы предлагали только подходящие проекты</li><li>Отклик на проект одной кнопкой и отзывы после съёмок</li></ul><a class="btn" href="#join">Создать профиль<i data-ic="arrow"></i></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Специалисты ===== -->
+<section data-view="specialists" hidden>
+  <div class="wrap view">
+    <div class="vh" data-ghost="Каталог"><div><span class="eyebrow">База</span><h1>Съёмочная группа и актёры</h1></div><span class="count" id="crewCount"></span></div>
+    <div class="filters">
+      <label class="f"><span>Поиск</span><input id="q" placeholder="Имя, навык, техника"></label>
+      <label class="f"><span>Профессия</span><select id="fRole"></select></label>
+      <label class="f"><span>Город</span><select id="fCity"></select></label>
+      <label class="f"><span>Свободен в дату</span><input type="date" id="fDate"></label>
+    </div>
+    <div class="grid" id="crewGrid"></div>
+  </div>
+</section>
+
+<!-- ===== Открытые проекты ===== -->
+<section data-view="castings" hidden>
+  <div class="wrap view wide">
+    <div class="vh" data-ghost="Проекты"><div><span class="eyebrow">Кастинг</span><h1>Открытые проекты</h1></div><label class="f vh-filter"><span>Вакансия</span><select id="cRole"></select></label></div>
+    <div class="cast-layout">
+      <nav class="thumbs" id="castThumbs" aria-label="Проекты на странице"></nav>
+      <div id="castList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Кабинет продюсера ===== -->
+<section data-view="cabinet" hidden>
+  <div class="wrap view">
+    <div class="vh" data-ghost="Кабинет"><div><span class="eyebrow">Call sheet</span><h1>Кабинет продюсера</h1></div></div>
+    <!-- Данные продакшна: название подставляется как продюсер на моих проектах -->
+    <details class="newp prod" id="prodBox">
+      <summary><span class="plus pi"><i data-ic="clap"></i></span><span>Данные продакшна <small class="note" id="prodSum"></small></span></summary>
+      <form class="form" id="prodForm" novalidate>
+        <label class="f"><span class="req">Название</span><input id="prName" placeholder="Например: Nomad Frame"></label>
+        <label class="f"><span>Город</span><select id="prCity"></select></label>
+        <label class="f full"><span>Сайт</span><input id="prSite" type="url" placeholder="https://…"></label>
+        <label class="consent full"><input type="checkbox" id="prAuto"><span>Автоматически отправлять вежливый отказ невыбранным кандидатам, когда я утверждаю человека на вакансию</span></label>
+        <div class="full acts" style="align-items:center"><button class="btn" type="submit">Сохранить</button><span class="note">Название будет стоять как продюсер на ваших проектах</span><span class="err" id="prErr"></span></div>
+      </form>
+    </details>
+    <details class="newp" id="newp">
+      <summary><span class="plus"><i data-ic="plus"></i></span>Новый проект</summary>
+      <form class="form" id="pForm" novalidate>
+        <label class="f full"><span class="req">Название</span><input id="pTitle" placeholder="Короткий метр «Название»"></label>
+        <label class="f"><span class="req">Тип</span><select id="pType"><option>Короткий метр</option><option>Полный метр</option><option>Клип</option><option>Реклама</option><option>Сериал</option><option>Контент для бренда</option></select></label>
+        <label class="f"><span class="req">Город</span><select id="pCity"></select></label>
+        <label class="f full"><span class="req">Точный адрес съёмок</span><input id="pAddr" placeholder="Например: ул. Панфилова 98, павильон 2"></label>
+        <label class="f"><span class="req">Начало съёмок</span><input type="date" id="pStart"></label>
+        <label class="f"><span class="req">Конец съёмок</span><input type="date" id="pEnd"></label>
+        <label class="f full"><span class="req">Описание проекта</span><textarea id="pDesc" placeholder="О чём проект, жанр, формат, где покажут. Без деталей сценария."></textarea></label>
+        <div class="f full"><span class="req">Вакансии на проекте</span><div class="rows" id="pRoleRows"></div><button class="btn ghost sm" type="button" id="pAddRole" style="justify-self:start;margin-top:6px"><i data-ic="plus"></i>Добавить вакансию</button></div>
+        <div class="full acts" style="align-items:center"><button class="btn red" type="submit">Создать проект</button><span class="err" id="pErr"></span></div>
+      </form>
+    </details>
+    <div class="tabs" id="ptabs"></div>
+    <div id="pbody"></div>
+  </div>
+</section>
+
+<!-- ===== Срочный поиск ===== -->
+<section data-view="urgent" hidden>
+  <div class="wrap view">
+    <div class="vh" data-ghost="Срочно"><div><span class="eyebrow"><span class="rec"></span>Сегодня-завтра</span><h1>Срочный поиск</h1></div></div>
+    <div class="urg">
+      <form id="uForm">
+        <label class="f"><span>Кто нужен</span><select id="uRole"></select></label>
+        <label class="f"><span>Город</span><select id="uCity"></select></label>
+        <label class="f"><span>Дата съёмки</span><input type="date" id="uDate"></label>
+        <button class="btn red" type="submit"><i data-ic="bolt"></i>Отправить срочный запрос</button>
+        <span class="fine">Запрос получат все подходящие и свободные в эту дату. В прототипе уведомления не отправляются.</span>
+      </form>
+      <div>
+        <div class="counter"><span class="big" id="uNum">0</span><span id="uTxt"></span></div>
+        <div class="grid" id="uGrid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Мой профиль ===== -->
+<section data-view="join" hidden>
+  <div class="wrap view narrow">
+    <div class="vh" data-ghost="Анкета"><div><span class="eyebrow">Анкета</span><h1 id="jTitle">Профиль в KADR</h1><p class="lead">Все поля со звёздочкой обязательны: продюсеры не рассматривают профили без фото, портфолио и контакта.</p></div><a class="btn ghost sm" href="#settings"><i data-ic="sliders"></i>Настройки</a></div>
+    <form class="jform" id="jForm" novalidate>
+
+      <!-- Главный переключатель: ищу ли я сейчас работу -->
+      <label class="avail" id="jAvail">
+        <span class="sw"><input type="checkbox" id="jOpen" role="switch" checked><i></i></span>
+        <span class="av-t"><b>Открыт(а) к предложениям</b><small id="jOpenTxt"></small></span>
+      </label>
+
+      <div class="fs">
+        <div class="fs-h"><span class="n">01</span><h2>Кто вы</h2></div>
+        <div class="form">
+          <div class="f full"><span class="req">Фото</span><div class="photo"><div class="pv" id="jPv">нет фото</div><div style="display:grid;gap:8px"><input type="file" id="jPhoto" accept="image/*"><span class="note">Портретное фото при хорошем свете. Для актёров обязательно без фильтров.</span></div></div></div>
+          <label class="f"><span class="req">Имя и фамилия</span><input id="jName"></label>
+          <label class="f"><span class="req">Город</span><select id="jCity"></select></label>
+          <label class="f"><span class="req">Telegram</span><input id="jTg" placeholder="@username"></label>
+        </div>
+      </div>
+
+      <div class="fs">
+        <div class="fs-h"><span class="n">02</span><h2>Профессия и навыки</h2></div>
+        <div class="form">
+          <div class="f full"><span class="req">Профессия</span><div class="checks" id="jRoles"></div></div>
+          <label class="f"><span class="req">Опыт в профессии, лет</span><input type="number" id="jExp" min="0"></label>
+          <label class="f"><span class="req">Ставка за смену, ₸</span><input type="number" id="jRate" min="0" step="1000"></label>
+          <label class="f full"><span class="req">Навыки</span><input id="jSkills" placeholder="Через запятую: съёмка с рук, ночная съёмка, работа со стедикамом"></label>
+          <label class="f full hidden" id="jGearBox"><span class="req">Техника</span><input id="jGear" placeholder="Камера, оптика, звук, свет, ПО — что есть своего"></label>
+          <div class="full hidden" id="jActBox"><div class="rowbox">
+            <label class="f"><span class="req">Пол</span><select id="jSex"><option value="">—</option><option value="ж">Женский</option><option value="м">Мужской</option></select></label>
+            <label class="f"><span class="req">Игровой возраст от</span><input type="number" id="jAmin" min="5" max="90"></label>
+            <label class="f"><span class="req">до</span><input type="number" id="jAmax" min="5" max="90"></label>
+            <label class="f"><span class="req">Рост, см</span><input type="number" id="jH" min="100" max="220"></label>
+            <label class="f w4"><span class="req">Внешность и особые навыки</span><input id="jLook" placeholder="Тип внешности, языки, вокал, танцы, верховая езда"></label>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="fs">
+        <div class="fs-h"><span class="n">03</span><h2>Портфолио</h2></div>
+        <div class="form">
+          <label class="f full"><span class="req">Ссылка на портфолио или шоурил</span><input id="jLink" placeholder="https://vimeo.com/…"></label>
+          <div class="f full"><span>Файлы портфолио: резюме, фото, PDF</span><div class="drop" id="jDrop" tabindex="0" role="button"><i data-ic="upload"></i><span>Перетащите файлы сюда или нажмите, чтобы выбрать</span></div><input type="file" id="jFiles" multiple hidden><div class="flist" id="jFlist"></div></div>
+        </div>
+      </div>
+
+      <div class="fs">
+        <div class="fs-h"><span class="n">04</span><h2>Даты и опыт</h2></div>
+        <div class="form">
+          <div class="f full"><span class="req">Когда вы свободны</span><div class="rows" id="jFreeRows"></div><button class="btn ghost sm" type="button" id="jAddFree" style="justify-self:start;margin-top:6px"><i data-ic="plus"></i>Добавить период</button></div>
+          <div class="f full"><span class="req">Опыт работы</span><div class="rows" id="jHistRows"></div><button class="btn ghost sm" type="button" id="jAddHist" style="justify-self:start;margin-top:6px"><i data-ic="plus"></i>Добавить проект</button></div>
+        </div>
+      </div>
+
+      <div class="fs">
+        <div class="fs-h"><span class="n">05</span><h2>Образование</h2></div>
+        <div class="form">
+          <label class="f"><span class="req">Профильное образование или курсы</span><select id="jEdu"><option value="">—</option><option value="yes">Да</option><option value="no">Нет</option></select></label>
+          <label class="f hidden" id="jEduBox"><span class="req">Где и что окончили</span><input id="jEduT" placeholder="Например: КазНАИ им. Жургенова, режиссура, 2023"></label>
+        </div>
+      </div>
+
+      <div class="fs">
+        <div class="fs-h"><span class="n">06</span><h2>Предпочтения</h2></div>
+        <div class="form">
+          <div class="f full"><span>Какие проекты интересны</span><div class="checks" id="jTypes"></div><span class="note">Такие проекты будут первыми в «Открытых проектах». Ставку берём из поля «Ставка за смену».</span></div>
+          <div class="f full"><span>Готовность к выездам</span><div class="checks" id="jTravel"></div></div>
+        </div>
+      </div>
+
+      <label class="consent"><input type="checkbox" id="jConsent"><span class="req">Согласен(на) на обработку персональных данных: имя, фото, контакт и опыт будут видны продюсерам на KADR</span></label>
+
+      <div class="submit-bar"><button class="btn red" type="submit" id="jBtn">Создать профиль</button><span class="err" id="jErr"></span></div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== Настройки ===== -->
+<section data-view="settings" hidden>
+  <div class="wrap view set">
+    <div class="vh" data-ghost="Настройки"><div><span class="eyebrow">Аккаунт</span><h1>Настройки</h1><p class="lead">Всё сохраняется сразу, в этом браузере.</p></div><a class="btn ghost sm" href="#join"><i data-ic="user"></i>Мой профиль</a></div>
+    <form id="setForm" class="setf" novalidate>
+
+      <div class="sc">
+        <h2>Уведомления</h2>
+        <p class="note">В прототипе уведомления сохраняются, но не отправляются.</p>
+        <label class="sr"><span><b>Срочные запросы</b><small>по моей профессии и в моём городе</small></span><span class="sw"><input type="checkbox" role="switch" data-set="notif.urgent"><i></i></span></label>
+        <label class="sr"><span><b>Новые подходящие проекты</b><small>по профессии и предпочтениям из профиля</small></span><span class="sw"><input type="checkbox" role="switch" data-set="notif.match"><i></i></span></label>
+        <label class="sr"><span><b>Ответы на мои отклики</b><small>шорт-лист, утверждение, отказ</small></span><span class="sw"><input type="checkbox" role="switch" data-set="notif.replies"><i></i></span></label>
+        <label class="sr"><span><b>Напоминание обновить свободные даты</b><small>раз в 2 недели</small></span><span class="sw"><input type="checkbox" role="switch" data-set="notif.remind"><i></i></span></label>
+        <div class="sr col"><span><b>Куда присылать</b></span>
+          <div class="seg" role="radiogroup" aria-label="Куда присылать"><label><input type="radio" name="sVia" value="tg" data-set="notif.via">Telegram-бот</label><label><input type="radio" name="sVia" value="mail" data-set="notif.via">Почта</label></div></div>
+        <label class="sr"><span><b>Тихие часы</b><small>в это время ничего не присылать</small></span><span class="sw"><input type="checkbox" role="switch" data-set="notif.quiet" id="sQuiet"><i></i></span></label>
+        <div class="sr quiet" id="sQuietBox"><label class="f">С<input type="time" data-set="notif.qFrom"></label><label class="f">До<input type="time" data-set="notif.qTo"></label></div>
+      </div>
+
+      <div class="sc">
+        <h2>Приватность</h2>
+        <div class="sr col"><span><b>Кто видит мой Telegram</b><small>остальные увидят «Контакт откроется после отклика»</small></span>
+          <div class="seg" role="radiogroup" aria-label="Кто видит мой Telegram"><label><input type="radio" name="sTg" value="all" data-set="tg">Все</label><label><input type="radio" name="sTg" value="prod" data-set="tg">Только продюсеры</label><label><input type="radio" name="sTg" value="after" data-set="tg">Только после отклика или приглашения</label></div></div>
+      </div>
+
+      <div class="sc">
+        <h2>Интерфейс</h2>
+        <div class="sr col"><span><b>Язык</b></span>
+          <div class="seg" role="radiogroup" aria-label="Язык"><label><input type="radio" name="sLang" value="ru" data-set="lang">Русский</label><label class="soon"><input type="radio" name="sLang" value="kk" disabled>Қазақша <small>скоро</small></label><label class="soon"><input type="radio" name="sLang" value="en" disabled>English <small>скоро</small></label></div></div>
+        <div class="sr col"><span><b>Тема</b><small>«Тёмная» — витрины в стиле кинозала; формы и кабинет всегда светлые</small></span>
+          <div class="seg" role="radiogroup" aria-label="Тема"><label><input type="radio" name="sTheme" value="light" data-set="theme">Светлая</label><label><input type="radio" name="sTheme" value="dark" data-set="theme">Тёмная</label><label><input type="radio" name="sTheme" value="system" data-set="theme">Как в системе</label></div></div>
+        <label class="sr"><span><b>Без анимаций</b><small>без плавных появлений, заставки и курсора «Смотреть»</small></span><span class="sw"><input type="checkbox" role="switch" data-set="noAnim"><i></i></span></label>
+      </div>
+
+      <div class="sc">
+        <h2>Аккаунт</h2>
+        <label class="sr"><span><b>Согласие на обработку персональных данных</b><small>без него профиль не показывается в поиске</small></span><span class="sw"><input type="checkbox" role="switch" data-set="consent"><i></i></span></label>
+        <div class="sr"><span><b>Мои данные</b><small>профиль, настройки и проекты одним текстом</small></span><button class="btn ghost sm" type="button" id="sDump">Скачать мои данные</button></div>
+        <div class="sr"><span><b>Удалить профиль</b><small id="sDelTxt"></small></span><button class="btn ghost sm danger" type="button" id="sDel">Удалить профиль</button></div>
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<!-- Всплывающая панель и уведомление -->
+<div class="ovl" id="ovl" hidden><div class="mod" id="mod" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <p>KADR · Прототип платформы для поиска съёмочной группы · Алматы</p>
+      <button class="btn light sm" id="reset">Сбросить демо-данные</button>
+    </div>
+    <div class="foot-word" aria-hidden="true">KADR</div>
+  </div>
+</footer>
+
+</body>
+</html>
