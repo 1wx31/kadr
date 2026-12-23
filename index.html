@@ -898,6 +898,18 @@ a.fi{color:inherit;text-decoration:none}
 @media(min-width:901px) and (max-width:1040px){.nav a{padding:7px 6px;font-size:13px}.logo span{display:none}}
 @media(max-width:560px){.rsum{grid-template-columns:1fr;gap:16px}.rs-n{display:flex;align-items:flex-end;gap:12px}.sc10>div{gap:3px}}
 
+/* ===== Общая база: вход, загрузка, что видно в демо и что в рабочем режиме ===== */
+body.live .demo,body:not(.live) .only-live{display:none!important}
+.signin{display:none;justify-items:start;gap:14px;margin-bottom:16px}
+body.no-auth .signin{display:grid}
+body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs,body.no-auth #pbody{display:none}
+.netmsg{padding:12px max(4vw,18px);background:var(--paper2);color:var(--ink);text-align:center;font-size:14.5px}
+.netmsg[hidden]{display:none}
+.st.acc{background:var(--okbg);color:var(--ok)}
+.st.dec{background:transparent;color:var(--dim)}
+#jApps .app{padding-inline:0}
+.mod.dark .credits a{color:inherit}
+
 /* Мелкие подписи — не меньше 12px, чтобы читались */
 .eyebrow,.by,.search label span,.cs span,.pill,.rate,.note,.fno,.count,.foot,.quote cite,.tag-sq,.who span,.price small{font-size:12px}
 
@@ -1008,6 +1020,7 @@ a.fi{color:inherit;text-decoration:none}
 </nav>
 
 <main>
+<p class="netmsg" id="netMsg" role="status" hidden></p>
 
 <!-- ===== Главная ===== -->
 <section data-view="home">
@@ -1062,7 +1075,7 @@ a.fi{color:inherit;text-decoration:none}
     <div class="sec">
       <div class="sec-h"><span class="sn">(02)</span><h2>Свободны на этой неделе</h2><a class="btn ghost sm" href="#specialists">Вся база<i data-ic="arrow"></i></a></div>
       <div class="grid" id="hFree"></div>
-      <p class="note" style="margin-top:18px">Люди, проекты и отзывы на сайте — примеры для демонстрации прототипа.</p>
+      <p class="note demo" style="margin-top:18px">Люди, проекты и отзывы на сайте — примеры для демонстрации прототипа.</p>
     </div>
   </div>
 
@@ -1129,6 +1142,7 @@ a.fi{color:inherit;text-decoration:none}
 <section data-view="cabinet" hidden>
   <div class="wrap view">
     <div class="vh" data-ghost="Кабинет"><div><span class="eyebrow">Call sheet</span><h1>Кабинет продюсера</h1></div></div>
+    <div class="fs signin"><h2>Войдите, чтобы продолжить</h2><p>После входа можно создать проект, собирать отклики и приглашать людей.</p><button class="btn red" type="button" data-login>Войти или зарегистрироваться</button></div>
     <!-- Данные продакшна: название подставляется как продюсер на моих проектах -->
     <details class="newp prod" id="prodBox">
       <summary><span class="plus pi"><i data-ic="clap"></i></span><span>Данные продакшна <small class="note" id="prodSum"></small></span></summary>
@@ -1168,8 +1182,9 @@ a.fi{color:inherit;text-decoration:none}
         <label class="f"><span>Кто нужен</span><select id="uRole"></select></label>
         <label class="f"><span>Город</span><select id="uCity"></select></label>
         <label class="f"><span>Дата съёмки</span><input type="date" id="uDate"></label>
-        <button class="btn red" type="submit"><i data-ic="bolt"></i>Отправить срочный запрос</button>
-        <span class="fine">Запрос получат все подходящие и свободные в эту дату. В прототипе уведомления не отправляются.</span>
+        <button class="btn red demo" type="submit"><i data-ic="bolt"></i>Отправить срочный запрос</button>
+        <span class="fine only-live">Здесь те, кто свободен в эту дату. Откройте профиль и пригласите человека или напишите ему в Telegram.</span>
+        <span class="fine demo">Запрос получат все подходящие и свободные в эту дату. В прототипе уведомления не отправляются.</span>
       </form>
       <div>
         <div class="counter"><span class="big" id="uNum">0</span><span id="uTxt"></span></div>
@@ -1183,6 +1198,8 @@ a.fi{color:inherit;text-decoration:none}
 <section data-view="join" hidden>
   <div class="wrap view narrow">
     <div class="vh" data-ghost="Анкета"><div><span class="eyebrow">Анкета</span><h1 id="jTitle">Профиль в KADR</h1><p class="lead">Все поля со звёздочкой обязательны: продюсеры не рассматривают профили без фото, портфолио и контакта.</p></div><a class="btn ghost sm" href="#settings"><i data-ic="sliders"></i>Настройки</a></div>
+    <div class="fs signin"><h2>Войдите, чтобы продолжить</h2><p>Профиль, отклики и отзывы сохраняются в вашем аккаунте.</p><button class="btn red" type="button" data-login>Войти или зарегистрироваться</button></div>
+    <div class="fs mine-rev" id="jApps" hidden></div>
     <!-- Оценки и отзывы обо мне: видно, когда профиль создан -->
     <div class="fs mine-rev" id="jMine" hidden></div>
     <form class="jform" id="jForm" novalidate>
@@ -1225,7 +1242,7 @@ a.fi{color:inherit;text-decoration:none}
         <div class="fs-h"><span class="n">03</span><h2>Портфолио</h2></div>
         <div class="form">
           <label class="f full"><span class="req">Ссылка на портфолио или шоурил</span><input id="jLink" placeholder="https://vimeo.com/…"></label>
-          <div class="f full"><span>Файлы портфолио: резюме, фото, PDF</span><div class="drop" id="jDrop" tabindex="0" role="button"><i data-ic="upload"></i><span>Перетащите файлы сюда или нажмите, чтобы выбрать</span></div><input type="file" id="jFiles" multiple hidden><div class="flist" id="jFlist"></div></div>
+          <div class="f full demo"><span>Файлы портфолио: резюме, фото, PDF</span><div class="drop" id="jDrop" tabindex="0" role="button"><i data-ic="upload"></i><span>Перетащите файлы сюда или нажмите, чтобы выбрать</span></div><input type="file" id="jFiles" multiple hidden><div class="flist" id="jFlist"></div></div>
         </div>
       </div>
 
@@ -1263,10 +1280,10 @@ a.fi{color:inherit;text-decoration:none}
 <!-- ===== Настройки ===== -->
 <section data-view="settings" hidden>
   <div class="wrap view set">
-    <div class="vh" data-ghost="Настройки"><div><span class="eyebrow">Аккаунт</span><h1>Настройки</h1><p class="lead">Всё сохраняется сразу, в этом браузере.</p></div><a class="btn ghost sm" href="#join"><i data-ic="user"></i>Мой профиль</a></div>
+    <div class="vh" data-ghost="Настройки"><div><span class="eyebrow">Аккаунт</span><h1>Настройки</h1><p class="lead">Всё сохраняется сразу<span class="demo">, в этом браузере</span>.</p></div><a class="btn ghost sm" href="#join"><i data-ic="user"></i>Мой профиль</a></div>
     <form id="setForm" class="setf" novalidate>
 
-      <div class="sc">
+      <div class="sc demo">
         <h2>Уведомления</h2>
         <p class="note">В прототипе уведомления сохраняются, но не отправляются.</p>
         <label class="sr"><span><b>Срочные запросы</b><small>по моей профессии и в моём городе</small></span><span class="sw"><input type="checkbox" role="switch" data-set="notif.urgent"><i></i></span></label>
@@ -1282,7 +1299,7 @@ a.fi{color:inherit;text-decoration:none}
       <div class="sc">
         <h2>Приватность</h2>
         <div class="sr col"><span><b>Кто видит мой Telegram</b><small>остальные увидят «Контакт откроется после отклика»</small></span>
-          <div class="seg" role="radiogroup" aria-label="Кто видит мой Telegram"><label><input type="radio" name="sTg" value="all" data-set="tg">Все</label><label><input type="radio" name="sTg" value="prod" data-set="tg">Только продюсеры</label><label><input type="radio" name="sTg" value="after" data-set="tg">Только после отклика или приглашения</label></div></div>
+          <div class="seg" role="radiogroup" aria-label="Кто видит мой Telegram"><label><input type="radio" name="sTg" value="all" data-set="tg">Все</label><label class="demo"><input type="radio" name="sTg" value="prod" data-set="tg">Только продюсеры</label><label><input type="radio" name="sTg" value="after" data-set="tg">Только после отклика или приглашения</label></div></div>
       </div>
 
       <div class="sc">
@@ -1296,6 +1313,7 @@ a.fi{color:inherit;text-decoration:none}
 
       <div class="sc">
         <h2>Аккаунт</h2>
+        <div class="sr only-live"><span><b id="sWho"></b><small id="sWhoS"></small></span><button class="btn ghost sm" type="button" id="sAuth"></button></div>
         <label class="sr"><span><b>Согласие на обработку персональных данных</b><small>без него профиль не показывается в поиске</small></span><span class="sw"><input type="checkbox" role="switch" data-set="consent"><i></i></span></label>
         <div class="sr"><span><b>Мои данные</b><small>профиль, настройки и проекты одним текстом</small></span><button class="btn ghost sm" type="button" id="sDump">Скачать мои данные</button></div>
         <div class="sr"><span><b>Удалить профиль</b><small id="sDelTxt"></small></span><button class="btn ghost sm danger" type="button" id="sDel">Удалить профиль</button></div>
@@ -1313,8 +1331,8 @@ a.fi{color:inherit;text-decoration:none}
 <footer>
   <div class="wrap">
     <div class="foot">
-      <p>KADR · Прототип платформы для поиска съёмочной группы · Алматы</p>
-      <button class="btn light sm" id="reset">Сбросить демо-данные</button>
+      <p>KADR · <span class="demo">Прототип платформы</span><span class="only-live">Платформа</span> для поиска съёмочной группы · Алматы</p>
+      <button class="btn light sm demo" id="reset">Сбросить демо-данные</button>
     </div>
     <div class="foot-word" aria-hidden="true">KADR</div>
   </div>
@@ -1322,6 +1340,14 @@ a.fi{color:inherit;text-decoration:none}
 
 <script>
 (() => {
+  // ===== ОБЩАЯ БАЗА ДАННЫХ (Firebase) =====
+  // Пока здесь null, сайт работает в демо-режиме: всё хранится только в браузере.
+  // Чтобы включить базу, вставьте вместо null настройки веб-приложения из Firebase Console:
+  // { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }
+  // Эти настройки не секретные, данные защищают правила из файла firestore.rules.
+  var FB = window.KADR_FB || null;
+  var FB_VER = "13.5.1";
+
   // js/utils.js
   var $ = (s) => document.querySelector(s);
   var $$ = (s) => [...document.querySelectorAll(s)];
@@ -1353,7 +1379,7 @@ a.fi{color:inherit;text-decoration:none}
     const out = [];
     let d = pd(a);
     const e = pd(b);
-    while (d <= e) {
+    while (d <= e && out.length < 400) {
       out.push(dk(d));
       d.setDate(d.getDate() + 1);
     }
@@ -1388,7 +1414,7 @@ a.fi{color:inherit;text-decoration:none}
   var GEAR = ["Оператор-постановщик", "Звукорежиссёр", "Гаффер", "Фокус-пуллер"];
   var ACT = "Актёр / актриса";
   var CITIES = ["Алматы", "Астана", "Шымкент"];
-  var STL = { new: "Новый", short: "Шорт-лист", ok: "Утверждён", no: "Отказ", inv: "Приглашён" };
+  var STL = { new: "Новый", short: "Шорт-лист", ok: "Утверждён", no: "Отказ", inv: "Приглашён", acc: "Принял приглашение", dec: "Отказался" };
   var PTYPES = { "Кино": ["Короткий метр", "Полный метр"], "Сериал": ["Сериал"], "Реклама": ["Реклама"], "Клип": ["Клип"], "Контент для бренда": ["Контент для бренда"] };
   var TRAVEL = ["Только мой город", "Другие города Казахстана", "За рубеж"];
   // Оценки в отзывах-примерах: пунктуальность, профессионализм, общение
@@ -1517,14 +1543,17 @@ a.fi{color:inherit;text-decoration:none}
   var render = () => renderAll();
 
   // js/store.js
-  var SK = "kadr-proto-v2";
+  var live = { on: !!FB, user: null, ready: false };
+  var SK = live.on ? "kadr-live" : "kadr-proto-v2";
+  var emptyS = () => ({ crew: [], open: [], mine: [], rent: [], applied: [], inbox: [], me: null, cur: null });
   var S;
   try {
     S = JSON.parse(localStorage.getItem(SK));
   } catch (e) {
     S = null;
   }
-  if (!S || !S.crew) S = seed();
+  if (live.on) S = { ...emptyS(), cur: S?.cur || null, set: S?.set };
+  else if (!S || !S.crew) S = seed();
   var DEF_SET = {
     notif: { urgent: true, match: true, replies: true, remind: false, via: "tg", quiet: false, qFrom: "22:00", qTo: "09:00" },
     tg: "all",
@@ -1539,6 +1568,7 @@ a.fi{color:inherit;text-decoration:none}
     S.set = { ...DEF_SET, ...s, notif: { ...DEF_SET.notif, ...s.notif || {} } };
     S.prod = { name: "", city: "Алматы", site: "", autoNo: false, ...S.prod || {} };
     if (!S.applied) S.applied = [];
+    if (live.on) return;
     // Старые сохранённые данные: добавляем новые примеры и оценки по 10-балльной шкале
     const f = seed();
     if (!S.rent) {
@@ -1569,11 +1599,13 @@ a.fi{color:inherit;text-decoration:none}
       });
     }
   };
+  var newId = (k) => k + Date.now() + Math.random().toString(36).slice(2, 8);
   var byId = (id) => S.crew.find((c) => c.id === id);
   norm();
   var save = () => {
+    if (live.on) live.push();
     try {
-      localStorage.setItem(SK, JSON.stringify(S));
+      localStorage.setItem(SK, JSON.stringify(live.on ? { cur: S.cur, set: S.set } : S));
     } catch (e) {
       toast("Браузер не дал сохранить данные: возможно, фото слишком большое");
     }
@@ -1587,7 +1619,7 @@ a.fi{color:inherit;text-decoration:none}
   var visible = () => S.crew.filter(isOpen);
   var curProject = () => S.mine.find((x) => x.id === S.cur);
   // Вакансия открыта, пока на неё никого не утвердили
-  var roleOpen = (r) => !(r.apps || []).some((a) => a.st === "ok");
+  var roleOpen = (r) => !r.closed && !(r.apps || []).some((a) => a.st === "ok");
   // Всё, что видно в «Открытых проектах»: мои проекты и проекты других, где ещё ищут людей
   var pub = () => [...S.mine, ...S.open].filter((p) => p.end >= add(0) && p.roles.some(roleOpen));
   var isMine = (p) => S.mine.includes(p);
@@ -1774,6 +1806,11 @@ a.fi{color:inherit;text-decoration:none}
   // js/person.js
   var WD = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
   var tgShown = (c) => {
+    if (live.on) {
+      const a = S.mine.flatMap((p) => p.roles.flatMap((r) => r.apps)).find((x) => x.id === c.id && x.tg);
+      const t = c.tg || a?.tg;
+      return t ? `<a href="https://t.me/${esc(t.slice(1))}" target="_blank" rel="noopener">${esc(t)}</a>` : '<span class="tg-lock">Контакт откроется после отклика</span>';
+    }
     const v = c.id === S.me ? S.set.tg : c.tgVis || "all";
     if (v === "all") return esc(c.tg);
     if (v === "prod") return location.hash === "#cabinet" ? esc(c.tg) : '<span class="tg-lock">Виден только продюсерам</span>';
@@ -1827,7 +1864,7 @@ a.fi{color:inherit;text-decoration:none}
       return;
     }
     const c = byId(e.target.dataset.id);
-    const v = { by, k, t: $("#rvT").value.trim(), mine: true };
+    const v = { by, k, t: $("#rvT").value.trim(), mine: true, at: Date.now() };
     const i = c.reviews.indexOf(myRev(c));
     if (i >= 0) c.reviews[i] = v;
     else c.reviews.unshift(v);
@@ -1835,7 +1872,7 @@ a.fi{color:inherit;text-decoration:none}
   });
   $("#mod").addEventListener("click", (e) => {
     const w = e.target.closest("[data-write]");
-    if (w) reviewForm(w.dataset.write, "", true);
+    if (w) gate(() => reviewForm(w.dataset.write, "", true), true);
     if (e.target.closest("[data-rvdel]")) {
       const f = $("#rvForm"), c = byId(f.dataset.id);
       c.reviews = c.reviews.filter((v) => !v.mine);
@@ -1895,7 +1932,7 @@ a.fi{color:inherit;text-decoration:none}
     rl.apps.push({ id: c.id, st: "inv" });
     save();
     closeM();
-    toast(`${c.name} приглашён(а) на вакансию «${rl.role}»`);
+    toast(`${c.name}: приглашение вакансию «${rl.role}» отправлено`);
     render();
   });
 
@@ -1980,6 +2017,7 @@ a.fi{color:inherit;text-decoration:none}
     location.hash = "castings";
   };
   var scrollPending = () => {
+    if (live.on && !live.ready) return;
     const f = pending && frameOf(pending);
     pending = null;
     if (f) f.scrollIntoView({ block: "start" });
@@ -2215,6 +2253,11 @@ a.fi{color:inherit;text-decoration:none}
   <span class="d">Навыки: ${esc(r.skills)}</span>${r.req ? `<span class="d">Требования: ${esc(reqTxt(r))}</span>` : ""}`;
   var PEN_ARROW = `<span class="pen-note rv" aria-hidden="true"><em>одной кнопкой ★</em>
   <svg class="pen pen-arrow" viewBox="0 0 120 50" preserveAspectRatio="none"><path pathLength="1" d="M4 10c22 2 44 10 62 22 12 8 26 10 46 6M100 28l12 10-14 6"/></svg></span>`;
+  // Что сейчас с моим откликом. В демо-режиме статусов нет
+  var appLabel = (key) => {
+    const a = (S.inbox || []).find((x) => x.pid + "|" + x.role === key);
+    return { short: "Вы в шорт-листе", ok: "Вас утвердили", no: "Вам отказали", inv: "Вас пригласили", acc: "Приглашение принято", dec: "Вы отказались" }[a?.st] || "Вы откликнулись";
+  };
   var cframe = (p, role) => {
     const h = fno(p.id);
     const sc = pscene(p);
@@ -2230,7 +2273,7 @@ a.fi{color:inherit;text-decoration:none}
   <div class="cf-roles"><p class="cf-rh">Вакансии</p>` + p.roles.map((r, i) => ({ r, i })).filter((x) => roleOpen(x.r) && (!role || x.r.role === role)).map(({ r, i }) => {
       const key = p.id + "|" + i;
       const done = S.applied.includes(key);
-      return `<div class="rl"><div>${roleLine(r)}</div>${isMine(p) ? `<button class="btn ghost sm" data-mycab="${esc(p.id)}">Ваш проект: отклики</button>` : done ? '<span class="st ok">Вы откликнулись</span>' : `<button class="btn red sm" data-apply="${esc(key)}">Откликнуться</button>`}</div>`;
+      return `<div class="rl"><div>${roleLine(r)}</div>${isMine(p) ? `<button class="btn ghost sm" data-mycab="${esc(p.id)}">Ваш проект: отклики</button>` : done ? `<span class="st ok">${appLabel(key)}</span>` : `<button class="btn red sm" data-apply="${esc(key)}">Откликнуться</button>`}</div>`;
     }).join("") + `</div></article>`;
   };
   var liked = (p) => {
@@ -2266,6 +2309,10 @@ a.fi{color:inherit;text-decoration:none}
     }
     const b = e.target.closest("[data-apply]");
     if (!b) return;
+    if (live.on && !live.user) {
+      gate(() => S.me ? toast("Вы вошли. Теперь можно откликнуться") : location.hash = "join");
+      return;
+    }
     if (!S.me) {
       toast("Сначала создайте профиль, чтобы откликаться одной кнопкой");
       location.hash = "join";
@@ -2343,12 +2390,13 @@ a.fi{color:inherit;text-decoration:none}
     if (!p) return;
     const cp = e.target.closest("[data-copy]");
     if (cp) {
-      const link = `kadr.kz/c/${p.id}-${cp.dataset.copy}`;
+      const link = live.on ? deepLink("p", p.id) : `kadr.kz/c/${p.id}-${cp.dataset.copy}`;
+      const dm = live.on ? ": " : " (демо): ";
       try {
         await navigator.clipboard.writeText(link);
-        toast("Ссылка скопирована (демо): " + link);
+        toast("Ссылка скопирована" + dm + link);
       } catch (err) {
-        toast("Ссылка на отклик (демо): " + link);
+        toast("Ссылка на отклик" + dm + link);
       }
       return;
     }
@@ -2365,7 +2413,7 @@ a.fi{color:inherit;text-decoration:none}
       });
       save();
       render();
-      toast(`${byId(id).name}: ${STL[v].toLowerCase()}` + (rest.length ? `. Вежливый отказ отправлен ещё ${rest.length} канд. (в прототипе сообщения не уходят)` : ""));
+      toast(`${byId(id).name}: ${STL[v].toLowerCase()}` + (rest.length ? `. Вежливый отказ отправлен ещё ${rest.length} канд.${live.on ? "" : " (в прототипе сообщения не уходят)"}` : ""));
       return;
     }
     const m = e.target.closest("[data-match]");
@@ -2376,9 +2424,9 @@ a.fi{color:inherit;text-decoration:none}
       return;
     }
     const rv = e.target.closest("[data-rev]");
-    if (rv) reviewForm(rv.dataset.rev, p.title);
+    if (rv) gate(() => reviewForm(rv.dataset.rev, p.title), true);
     if (e.target.closest("[data-pdelete]")) confirmM("Удалить проект?", `«${p.title}», все вакансии и отклики исчезнут. Это нельзя отменить.`, "Да, удалить", () => {
-      S.mine = S.mine.filter((x) => x !== p);
+      S.mine = S.mine.filter((x) => x.id !== p.id);
       S.cur = S.mine[0]?.id || null;
       save();
       render();
@@ -2449,7 +2497,7 @@ a.fi{color:inherit;text-decoration:none}
     }
     $("#pErr").textContent = "";
     const p = {
-      id: "m" + Date.now(),
+      id: newId("m"),
       producer: S.prod.name,
       title: v("#pTitle"),
       type: $("#pType").value,
@@ -2542,7 +2590,7 @@ a.fi{color:inherit;text-decoration:none}
   $("#mod").addEventListener("change", (e) => {
     if (e.target.name === "gfK") gfKind();
   });
-  $("#gAdd").addEventListener("click", () => gearForm());
+  $("#gAdd").addEventListener("click", () => gate(() => gearForm()));
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-gsample]")) toast("Это пример объявления: написать можно будет настоящим владельцам");
     const ed = e.target.closest("[data-gedit]");
@@ -2551,7 +2599,7 @@ a.fi{color:inherit;text-decoration:none}
     if (del) {
       const g = S.rent.find((x) => x.id === del.dataset.gdel);
       confirmM("Удалить объявление?", `«${g.title}» исчезнет из аренды.`, "Да, удалить", () => {
-        S.rent = S.rent.filter((x) => x !== g);
+        S.rent = S.rent.filter((x) => x.id !== g.id);
         save();
         render();
         toast("Объявление удалено");
@@ -2576,7 +2624,7 @@ a.fi{color:inherit;text-decoration:none}
     const d = { kind, cat: v("#gfC"), title: v("#gfT"), price: +v("#gfP"), city: v("#gfCity"), desc: v("#gfD"), who: v("#gfW"), tg: v("#gfTg"), from: need ? v("#gfA") || v("#gfB") : "", to: need ? v("#gfB") || v("#gfA") : "", cid: S.me || null, mine: true };
     const old = S.rent.find((g) => g.id === e.target.dataset.id);
     if (old) Object.assign(old, d);
-    else S.rent.unshift({ id: "g" + Date.now(), ...d });
+    else S.rent.unshift({ id: newId("g"), ...d });
     save();
     closeM();
     render();
@@ -2732,8 +2780,9 @@ a.fi{color:inherit;text-decoration:none}
   var picked = (sel) => $$(sel + " input:checked").map((i) => i.value);
   var fillJoin = () => {
     const c = S.me && byId(S.me);
+    fillApps();
     $("#jMine").hidden = !c;
-    if (c) $("#jMine").innerHTML = `<div class="fs-h"><h2>Отзывы обо мне</h2><button class="btn ghost sm" type="button" data-open="${esc(c.id)}">Как меня видят другие</button></div>${revBlock(c)}`;
+    if (c) $("#jMine").innerHTML = `<div class="fs-h"><h2>Отзывы обо мне</h2><button class="btn ghost sm" type="button" data-open="${esc(c.id)}">Как меня видят другие</button>${live.on ? '<button class="btn ghost sm" type="button" id="jShare">Скопировать ссылку для отзыва</button>' : ""}</div>${revBlock(c)}`;
     $("#jOpen").checked = c ? c.open !== false : true;
     openTxt();
     $("#jConsent").checked = !!S.set.consent;
@@ -2811,7 +2860,7 @@ a.fi{color:inherit;text-decoration:none}
     let c = S.me && byId(S.me);
     const isNew = !c;
     if (!c) {
-      c = { id: "me" + Date.now(), reviews: [] };
+      c = { id: live.user?.uid || newId("me"), reviews: [] };
       S.crew.unshift(c);
       S.me = c.id;
     }
@@ -2869,6 +2918,12 @@ a.fi{color:inherit;text-decoration:none}
       else el.value = v;
     });
     $("#sQuietBox").hidden = !S.set.notif.quiet;
+    if (live.on) {
+      const u = live.user;
+      $("#sWho").textContent = u ? u.email || u.displayName || "Вы вошли" : "Вы не вошли";
+      $("#sWhoS").textContent = u ? u.emailVerified ? "почта подтверждена" : "почта не подтверждена, отзывы пока недоступны" : "войдите, чтобы создать профиль или проект";
+      $("#sAuth").textContent = u ? "Выйти" : "Войти";
+    }
     const me = S.me && byId(S.me);
     $("#sDel").disabled = !me;
     $("#sDelTxt").textContent = me ? "профиль, фото, отклики и объявления исчезнут из базы" : "профиля пока нет";
@@ -2900,7 +2955,7 @@ a.fi{color:inherit;text-decoration:none}
   };
   $("#sDump").addEventListener("click", () => {
     const txt = myData();
-    openM(`<h2>Мои данные</h2><p class="note">Всё, что KADR хранит о вас в этом браузере. Скопируйте и сохраните, где удобно.</p>
+    openM(`<h2>Мои данные</h2><p class="note">Всё, что KADR хранит о вас. Скопируйте и сохраните, где удобно.</p>
     <textarea class="dump" id="sDumpTxt" readonly>${esc(txt)}</textarea>
     <div class="acts"><button class="btn" type="button" id="sCopy">Копировать</button></div>`);
   });
@@ -2937,6 +2992,7 @@ a.fi{color:inherit;text-decoration:none}
     S.rent = S.rent.filter((g) => g.cid !== id);
     S.me = null;
     S.applied = [];
+    S.inbox = [];
     S.set.consent = false;
     save();
     resetJoin();
@@ -2946,6 +3002,317 @@ a.fi{color:inherit;text-decoration:none}
     fillSettings();
     toast("Профиль удалён");
   };
+
+  // js/live.js: вход и общая база.
+  // Страницы работают с S как раньше. Сюда приходят документы из базы (raw), из них собирается S,
+  // а save() сравнивает S с последним состоянием и записывает только то, что изменил сам человек.
+  var raw = { profiles: {}, own: {}, projects: {}, myProjects: {}, reviews: {}, rent: {}, appsOwn: {}, appsMe: {}, user: {} };
+  var F = null, base = {}, waits = null, unsub = [], afterAuth = null;
+  var str = (v, n = 3000) => typeof v === "string" ? v.slice(0, n) : "";
+  var num = (v) => Number.isFinite(+v) ? +v : 0;
+  var day = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "";
+  var arr = (v) => Array.isArray(v) ? v : [];
+  var strs = (v) => arr(v).map((x) => str(x, 200)).filter(Boolean);
+  // Данные из базы написали другие люди: приводим типы, чтобы чужая запись не сломала страницу
+  var inProfile = (id, d) => ({
+    id, name: str(d.name) || "Без имени", city: str(d.city), roles: strs(d.roles).length ? strs(d.roles) : ["Без профессии"], exp: num(d.exp), rate: num(d.rate), skills: strs(d.skills), gear: str(d.gear), link: str(d.link), files: [], tg: str(d.tg),
+    photo: /^data:image\//.test(d.photo) ? d.photo : null, sample: false, free: arr(d.free).map((x) => [day(x?.a), day(x?.b)]).filter(([a, b]) => a && b),
+    hist: arr(d.hist).map((h) => ({ p: str(h?.p), r: str(h?.r), w: /^\d{4}-\d{2}$/.test(h?.w) ? h.w : "", where: str(h?.where) })), edu: str(d.edu),
+    actor: d.actor ? { sex: str(d.actor.sex), amin: num(d.actor.amin), amax: num(d.actor.amax), h: num(d.actor.h), look: str(d.actor.look) } : null,
+    open: d.open !== false, prefs: { types: strs(d.prefs?.types), travel: strs(d.prefs?.travel) }, reviews: []
+  });
+  var inProject = (id, d) => ({
+    id, owner: str(d.owner), title: str(d.title), type: str(d.type), city: str(d.city), addr: str(d.addr), start: day(d.start) || add(0), end: day(d.end) || add(0), desc: str(d.desc), producer: str(d.producer),
+    roles: arr(d.roles).map((r) => ({ role: str(r?.role), shifts: num(r?.shifts), pay: num(r?.pay), skills: str(r?.skills), closed: !!r?.closed, req: r?.req ? { sex: str(r.req.sex), amin: num(r.req.amin), amax: num(r.req.amax), look: str(r.req.look) } : void 0, apps: [] }))
+  });
+  var inReview = (d, uid) => {
+    const m = (v) => Math.min(10, Math.max(1, num(v)));
+    return { by: str(d.by, 60), t: str(d.t, 600), at: num(d.at), k: { pun: m(d.k?.pun), pro: m(d.k?.pro), com: m(d.k?.com) }, mine: d.author === uid || void 0 };
+  };
+  var build = () => {
+    const uid = live.user?.uid || null;
+    const u = raw.user[uid] || {};
+    const N = { ...emptyS(), cur: S.cur, set: uid && u.set ? u.set : S.set, prod: uid ? u.prod : void 0 };
+    const people = { ...raw.profiles };
+    if (uid) {
+      delete people[uid];
+      if (raw.own[uid]) people[uid] = raw.own[uid];
+    }
+    const map = {};
+    Object.entries(people).forEach(([id, d]) => map[id] = inProfile(id, d));
+    Object.values(raw.reviews).sort((a, b) => num(b.at) - num(a.at)).forEach((d) => map[d.to]?.reviews.push(inReview(d, uid)));
+    N.crew = Object.values(map).sort((a, b) => (b.id === uid) - (a.id === uid) || (rat(b) || 0) - (rat(a) || 0));
+    if (uid && map[uid]) {
+      N.me = uid;
+      map[uid].tg = str(u.tg) || map[uid].tg;
+    }
+    const newest = (a, b) => a.id < b.id ? 1 : -1;
+    const pr = Object.entries({ ...raw.projects, ...raw.myProjects }).map(([id, d]) => inProject(id, d)).sort(newest);
+    N.mine = pr.filter((p) => uid && p.owner === uid);
+    N.open = pr.filter((p) => p.owner !== uid);
+    Object.values(raw.appsOwn).forEach((a) => {
+      const rl = N.mine.find((p) => p.id === a.pid)?.roles[a.role];
+      if (rl) rl.apps.push({ id: str(a.uid), st: STL[a.st] ? a.st : "new", polite: a.polite || void 0, tg: str(a.tg) });
+    });
+    // У своего проекта закрытость вакансии видна по откликам
+    N.mine.forEach((p) => p.roles.forEach((rl) => rl.closed = false));
+    N.inbox = Object.values(raw.appsMe).filter((a) => a.owner !== uid).map((a) => ({ ...a }));
+    N.applied = Object.values(raw.appsMe).map((a) => a.pid + "|" + a.role);
+    N.rent = Object.entries(raw.rent).map(([id, d]) => ({ id, kind: d.kind === "need" ? "need" : "give", cat: RCATS.includes(d.cat) ? d.cat : "Другое", title: str(d.title), price: num(d.price), city: str(d.city), desc: str(d.desc), who: str(d.who), tg: str(d.tg), from: day(d.from), to: day(d.to), cid: str(d.owner), mine: d.owner === uid || void 0 })).sort(newest);
+    if (!N.mine.some((p) => p.id === N.cur)) N.cur = N.mine[0]?.id || null;
+    S = N;
+    norm();
+    if (S.set.tg === "prod") S.set.tg = "after";
+    base = toDocs();
+  };
+  // Мои документы в том виде, как они лежат в базе
+  var toDocs = () => {
+    const uid = live.user?.uid, D = {};
+    if (!uid) return D;
+    const me = S.me && byId(S.me);
+    D["users/" + uid] = { prod: S.prod, set: S.set, tg: me ? me.tg : "" };
+    if (me) D["profiles/" + uid] = { name: me.name, city: me.city, roles: me.roles, exp: me.exp, rate: me.rate, skills: me.skills, gear: me.gear || "", link: me.link || "", tg: S.set.tg === "all" ? me.tg : "", photo: me.photo || "", free: me.free.map(([a, b]) => ({ a, b })), hist: me.hist, edu: me.edu || "", actor: me.actor || null, open: me.open !== false, consent: !!S.set.consent, prefs: me.prefs || { types: [], travel: [] } };
+    S.crew.forEach((c) => {
+      const v = c.id !== uid && myRev(c);
+      if (v) D[`reviews/${c.id}_${uid}`] = { to: c.id, author: uid, by: v.by, k: v.k, t: v.t, at: v.at };
+    });
+    S.mine.forEach((p) => {
+      D["projects/" + p.id] = { owner: uid, title: p.title, type: p.type, city: p.city, addr: p.addr, start: p.start, end: p.end, desc: p.desc, producer: p.producer || S.prod.name || "", roles: p.roles.map((r) => ({ role: r.role, shifts: r.shifts, pay: r.pay, skills: r.skills, closed: !roleOpen(r), ...r.req ? { req: r.req } : {} })) };
+      p.roles.forEach((r, i) => r.apps.forEach((a) => {
+        const id = `${p.id}_${i}_${a.id}`, old = raw.appsOwn[id];
+        D["apps/" + id] = { ...old || { pid: p.id, role: i, uid: a.id, owner: uid, from: "invite", tg: "", title: p.title, roleName: r.role }, st: a.st, polite: !!a.polite };
+      }));
+    });
+    S.inbox.forEach((a) => D[`apps/${a.pid}_${a.role}_${uid}`] = { ...a, polite: !!a.polite });
+    S.applied.forEach((key) => {
+      const [pid, i] = key.split("|"), p = S.open.find((x) => x.id === pid), id = `apps/${pid}_${i}_${uid}`;
+      if (p && !D[id]) D[id] = { pid, role: +i, uid, owner: p.owner, from: "apply", st: "new", polite: false, tg: me?.tg || "", title: p.title, roleName: p.roles[+i].role };
+    });
+    S.rent.filter((g) => g.mine).forEach((g) => D["rent/" + g.id] = { owner: uid, kind: g.kind, cat: g.cat, title: g.title, price: g.price, city: g.city, desc: g.desc, who: g.who || me?.name || "", tg: g.tg, from: g.from || "", to: g.to || "" });
+    return JSON.parse(JSON.stringify(D));
+  };
+  live.push = () => {
+    if (!F || !live.user || !live.ready) return;
+    const D = toDocs(), old = base, b = F.writeBatch(F.db);
+    let n = 0;
+    Object.keys(D).forEach((k) => {
+      if (JSON.stringify(D[k]) !== JSON.stringify(old[k])) (b.set(F.doc(F.db, k), D[k]), n++);
+    });
+    Object.keys(old).forEach((k) => {
+      if (!D[k]) (b.delete(F.doc(F.db, k)), n++);
+    });
+    if (!n) return;
+    base = D;
+    b.commit().catch((e) => {
+      console.warn("KADR: запись отклонена", e.code);
+      toast("Не сохранилось: база отклонила запись. Проверьте интернет и попробуйте ещё раз");
+      refresh();
+    });
+  };
+  // Профиль по ссылке #u-…: ждём, пока загрузится база
+  var openShared = () => {
+    if (!live.ready || !live.openUser) return;
+    const id = live.openUser;
+    live.openUser = null;
+    if (byId(id)) profile(id);
+    else toast("Такого профиля нет или он скрыт");
+  };
+  var rq = 0;
+  var refresh = () => {
+    clearTimeout(rq);
+    rq = setTimeout(() => {
+      if (waits && waits.size) return;
+      const first = !live.ready;
+      live.ready = true;
+      const had = S.me, inb = JSON.stringify(S.inbox);
+      build();
+      document.body.classList.toggle("no-auth", !live.user);
+      $("#netMsg").hidden = true;
+      render();
+      theme();
+      setNoAnim(S.set.noAnim);
+      const v = view();
+      if (v === "settings") fillSettings();
+      // Анкету перезаполняем только при входе, чтобы не стереть то, что человек печатает
+      if (v === "join" && (first || had !== S.me)) (resetJoin(), fillJoin());
+      else if (inb !== JSON.stringify(S.inbox)) fillApps();
+      if (first) {
+        scrollPending();
+        const f = afterAuth;
+        if (live.user) {
+          afterAuth = null;
+          f?.();
+        }
+      }
+      openShared();
+    }, 30);
+  };
+  var netErr = (t) => {
+    $("#netMsg").textContent = t;
+    $("#netMsg").hidden = false;
+  };
+  var listen = () => {
+    unsub.forEach((f) => f());
+    unsub = [];
+    live.ready = false;
+    const { db, collection, query, where, doc, onSnapshot } = F;
+    const uid = live.user?.uid;
+    ["own", "myProjects", "appsOwn", "appsMe", "user"].forEach((k) => raw[k] = {});
+    const L = {
+      profiles: query(collection(db, "profiles"), where("consent", "==", true)),
+      projects: query(collection(db, "projects"), where("end", ">=", add(0))),
+      reviews: collection(db, "reviews"),
+      rent: collection(db, "rent")
+    };
+    if (uid) Object.assign(L, {
+      own: doc(db, "profiles", uid), user: doc(db, "users", uid),
+      myProjects: query(collection(db, "projects"), where("owner", "==", uid)),
+      appsOwn: query(collection(db, "apps"), where("owner", "==", uid)),
+      appsMe: query(collection(db, "apps"), where("uid", "==", uid))
+    });
+    waits = new Set(Object.keys(L));
+    const w = waits;
+    Object.entries(L).forEach(([k, q]) => unsub.push(onSnapshot(q, (s) => {
+      raw[k] = s.docs ? Object.fromEntries(s.docs.map((d) => [d.id, d.data()])) : s.exists() ? { [s.id]: s.data() } : {};
+      w.delete(k);
+      refresh();
+    }, (e) => {
+      console.warn("KADR: чтение", k, e.code);
+      netErr("Не удалось загрузить данные из базы. Обновите страницу.");
+    })));
+  };
+  var startLive = async () => {
+    netErr("Загружаем базу…");
+    try {
+      const u = `https://www.gstatic.com/firebasejs/${FB_VER}/firebase-`;
+      const [a, b, c] = await Promise.all(["app", "auth", "firestore"].map((x) => import(u + x + ".js")));
+      const app = a.initializeApp({ apiKey: FB.apiKey, authDomain: FB.authDomain, projectId: FB.projectId, appId: FB.appId });
+      F = { ...b, ...c, auth: b.getAuth(app), db: c.getFirestore(app) };
+      if (FB.emu) {
+        b.connectAuthEmulator(F.auth, "http://127.0.0.1:9099", { disableWarnings: true });
+        c.connectFirestoreEmulator(F.db, "127.0.0.1", 8085);
+      }
+      F.auth.languageCode = "ru";
+      F.onAuthStateChanged(F.auth, (user) => {
+        live.user = user;
+        listen();
+      });
+    } catch (e) {
+      console.warn("KADR: Firebase не загрузился", e);
+      netErr("Не удалось подключиться к базе. Проверьте интернет и обновите страницу.");
+    }
+  };
+  var deepLink = (k, id) => location.href.split("#")[0] + `#${k}-${id}`;
+  // Выполнить действие только после входа. verified: ещё и с подтверждённой почтой
+  var gate = async (fn, verified) => {
+    if (!live.on) return fn();
+    if (!F) return toast("База ещё загружается, подождите пару секунд");
+    if (!live.user) {
+      afterAuth = verified ? () => gate(fn, true) : fn;
+      return authForm("in");
+    }
+    if (verified && !live.user.emailVerified) {
+      try {
+        await live.user.reload();
+        if (live.user.emailVerified) await live.user.getIdToken(true);
+      } catch (e) {
+      }
+      if (!live.user.emailVerified) {
+        openM(`<h2>Подтвердите почту</h2><p style="margin-top:14px">Отзывы оставляют только люди с подтверждённой почтой, чтобы не было накрутки. Откройте письмо на ${esc(live.user.email)} и нажмите ссылку, потом вернитесь сюда.</p><div class="acts" style="margin-top:20px"><button class="btn red" type="button" id="auResend">Отправить письмо ещё раз</button></div>`);
+        return;
+      }
+    }
+    fn();
+  };
+  var AU_ERR = { "auth/email-already-in-use": "На эту почту уже есть аккаунт. Нажмите «У меня есть аккаунт»", "auth/invalid-credential": "Неверная почта или пароль", "auth/wrong-password": "Неверная почта или пароль", "auth/user-not-found": "Неверная почта или пароль", "auth/invalid-email": "Проверьте почту", "auth/weak-password": "Пароль слишком короткий, нужно минимум 6 символов", "auth/too-many-requests": "Слишком много попыток, подождите немного", "auth/network-request-failed": "Нет связи с сервером", "auth/popup-blocked": "Браузер заблокировал окно Google. Войдите по почте", "auth/operation-not-allowed": "Этот способ входа не включён", "auth/unauthorized-domain": "Адрес сайта не добавлен в настройках Firebase" };
+  var auErr = (e) => {
+    if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request" && $("#auErr")) $("#auErr").textContent = AU_ERR[e.code] || "Не получилось войти. Попробуйте по почте";
+  };
+  var authForm = (mode) => {
+    const up = mode === "up";
+    openM(`<h2>${up ? "Регистрация" : "Вход"}</h2><form id="auForm" class="rvf" novalidate data-mode="${mode}">
+    <button class="btn ghost" type="button" id="auG">Войти через Google</button><p class="note">Если сайт открыт внутри Telegram или Instagram, вход через Google может не сработать. Тогда войдите по почте.</p>
+    <label class="f"><span>Почта</span><input id="auE" type="email" autocomplete="email"></label>
+    <label class="f"><span>Пароль</span><input id="auP" type="password" autocomplete="${up ? "new-password" : "current-password"}"></label>
+    <span class="err" id="auErr" role="alert"></span>
+    <div class="acts"><button class="btn red" type="submit">${up ? "Зарегистрироваться" : "Войти"}</button><button class="btn ghost" type="button" data-aumode="${up ? "in" : "up"}">${up ? "У меня есть аккаунт" : "Создать аккаунт"}</button>${up ? "" : '<button class="btn ghost" type="button" id="auReset">Забыли пароль?</button>'}</div></form>`);
+  };
+  $("#mod").addEventListener("submit", async (e) => {
+    if (e.target.id !== "auForm") return;
+    e.preventDefault();
+    const btn = e.target.querySelector("[type=submit]"), up = e.target.dataset.mode === "up";
+    btn.disabled = true;
+    try {
+      const c = await (up ? F.createUserWithEmailAndPassword : F.signInWithEmailAndPassword)(F.auth, $("#auE").value.trim(), $("#auP").value);
+      closeM();
+      if (up) F.sendEmailVerification(c.user).then(() => toast("Аккаунт создан. Мы отправили письмо, подтвердите почту"), () => toast("Аккаунт создан"));
+      else toast("Вы вошли");
+    } catch (err) {
+      auErr(err);
+      btn.disabled = false;
+    }
+  });
+  $("#mod").addEventListener("click", async (e) => {
+    const m = e.target.closest("[data-aumode]");
+    if (m) authForm(m.dataset.aumode);
+    if (e.target.closest("#auG")) try {
+      await F.signInWithPopup(F.auth, new F.GoogleAuthProvider());
+      closeM();
+      toast("Вы вошли");
+    } catch (err) {
+      auErr(err);
+    }
+    if (e.target.closest("#auReset")) try {
+      await F.sendPasswordResetEmail(F.auth, $("#auE").value.trim());
+      $("#auErr").textContent = "Если такой аккаунт есть, письмо для смены пароля уже в пути";
+    } catch (err) {
+      auErr(err);
+    }
+    if (e.target.closest("#auResend")) F.sendEmailVerification(live.user).then(() => toast("Письмо отправлено"), () => toast("Письмо недавно уже отправляли, подождите минуту"));
+  });
+  document.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-login]")) (afterAuth = null, gate(() => {}));
+    if (e.target.closest("#sAuth")) {
+      if (!live.user) return void (afterAuth = null, gate(() => {}));
+      await F.signOut(F.auth);
+      S.set = { ...S.set, consent: false };
+      toast("Вы вышли");
+    }
+    if (e.target.closest("#jShare")) {
+      const l = deepLink("u", S.me);
+      try {
+        await navigator.clipboard.writeText(l);
+        toast("Ссылка скопирована. Отправьте её тем, с кем работали");
+      } catch (err) {
+        toast(l);
+      }
+    }
+    const a = e.target.closest("[data-inb]");
+    if (a) {
+      const [id, st] = a.dataset.inb.split("|");
+      const x = S.inbox[+id];
+      if (!x) return;
+      if (st === "del") {
+        S.inbox = S.inbox.filter((y) => y !== x);
+        S.applied = S.applied.filter((k) => k !== x.pid + "|" + x.role);
+      } else {
+        x.st = st;
+        if (st === "acc") x.tg = byId(S.me)?.tg || "";
+      }
+      save();
+      render();
+      fillApps();
+      toast({ del: "Отклик отозван", acc: "Вы приняли приглашение, продюсер видит ваш Telegram", dec: "Вы отказались" }[st]);
+    }
+  });
+  // «Мои отклики и приглашения» на странице профиля
+  var fillApps = () => {
+    const l = S.inbox || [];
+    $("#jApps").hidden = !l.length;
+    $("#jApps").innerHTML = `<div class="fs-h"><h2>Отклики и приглашения</h2></div>` + l.map((a, i) => `<div class="app"><div><b>${esc(a.title)}</b><span class="d">${esc(a.roleName)}</span></div><span class="st ${STL[a.st] ? a.st : "new"}">${{ new: "Отправлен", short: "Шорт-лист", ok: "Утвердили", no: "Отказ", inv: "Приглашение", acc: "Вы приняли", dec: "Вы отказались" }[a.st] || ""}</span><div class="bs">${a.st === "inv" ? `<button class="btn sm" type="button" data-inb="${i}|acc">Принять</button><button class="btn ghost sm" type="button" data-inb="${i}|dec">Отказаться</button>` : a.st === "new" ? `<button class="btn ghost sm" type="button" data-inb="${i}|del">Отозвать</button>` : ""}</div></div>`).join("");
+  };
+  document.body.classList.toggle("live", live.on);
+  document.body.classList.toggle("no-auth", live.on);
 
   // js/main.js
   fillIcons();
@@ -2984,6 +3351,12 @@ a.fi{color:inherit;text-decoration:none}
   var VIEWS = ["home", "specialists", "castings", "rent", "cabinet", "urgent", "join", "settings"];
   var route = () => {
     closeM();
+    const deep = location.hash.match(/^#([pu])-([\w-]{1,80})$/);
+    if (deep) {
+      if (deep[1] === "p") pending = deep[2];
+      else live.openUser = deep[2];
+      history.replaceState(null, "", deep[1] === "p" ? "#castings" : "#specialists");
+    }
     if (location.hash === "#crew") history.replaceState(null, "", "#specialists");
     const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
     $$("[data-view]").forEach((s) => s.hidden = s.dataset.view !== v);
@@ -2997,6 +3370,7 @@ a.fi{color:inherit;text-decoration:none}
     fitMark();
     ticketClose();
     ticketScan();
+    openShared();
   };
   window.addEventListener("hashchange", route);
   var theme = (v = location.hash.slice(1) || "home") => {
@@ -3022,6 +3396,7 @@ a.fi{color:inherit;text-decoration:none}
   intro();
   render();
   route();
+  if (live.on) startLive();
 })();
 
 </script>
