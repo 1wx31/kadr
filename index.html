@@ -1465,6 +1465,17 @@ body.dk .search label:hover{background:#3b3733}
   document.addEventListener("focusout", (e) => {
     if (e.target.matches?.("[data-tg]")) e.target.value = tgName(e.target.value);
   });
+  // Готовый адрес, если в поле правда ссылка, иначе пустая строка («Нет ссылки», «потом»)
+  var linkOf = (v) => {
+    const t = String(v ?? "").trim();
+    if (!t || /\s/.test(t)) return "";
+    try {
+      const u = new URL(/^https?:\/\//i.test(t) ? t : "https://" + t);
+      return /^[^.]+(\.[^.]+)*\.[a-z\d-]{2,}$/i.test(u.hostname) && !u.username ? u.href : "";
+    } catch {
+      return "";
+    }
+  };
   var kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(n / 1024)) + " КБ";
   var opts = (arr, all) => (all ? `<option value="">${all}</option>` : "") + arr.map((x) => `<option>${esc(x)}</option>`).join("");
 
@@ -1966,7 +1977,7 @@ body.dk .search label:hover{background:#3b3733}
     const days = Array.from({ length: 21 }, (_, i) => add(i));
     const mine = curProject();
     const ri = mine ? mine.roles.findIndex((rl) => fitsRole(c, rl) && !rl.apps.some((a) => a.id === c.id)) : -1;
-    const pf = c.link ? `<a class="btn red" href="${esc(/^https?:\/\//.test(c.link) ? c.link : "https://" + c.link)}" target="_blank" rel="noopener">${ic("play")}Открыть портфолио</a>` : `<button class="btn red" data-sample-pf>${ic("play")}Открыть портфолио</button>`;
+    const pf = linkOf(c.link) ? `<a class="btn red" href="${esc(linkOf(c.link))}" target="_blank" rel="noopener">${ic("play")}Открыть портфолио</a>` : !c.sample ? '<span class="note">Ссылки на портфолио пока нет</span>' : `<button class="btn red" data-sample-pf>${ic("play")}Открыть портфолио</button>`;
     const wr = c.id === S.me ? "" : `<button class="btn ghost" data-write="${esc(c.id)}">★ ${myRev(c) ? "Изменить мой отзыв" : "Оставить отзыв"}</button>`;
     const gives = !RENT ? [] : S.rent.filter((g) => g.cid === c.id && g.kind === "give");
     openM(`<div class="pp-hero"><div class="pc-img pp-img">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : shot(c)}</div>
@@ -2932,7 +2943,7 @@ body.dk .search label:hover{background:#3b3733}
     if (!v("#jSkills")) err.push("навыки");
     if (roles.some((r) => GEAR.includes(r)) && !v("#jGear")) err.push("техника");
     if (roles.includes(ACT) && (!v("#jSex") || !v("#jAmin") || !v("#jAmax") || +v("#jAmin") > +v("#jAmax") || !v("#jH") || !v("#jLook"))) err.push("актёрские данные");
-    if (!v("#jLink")) err.push("ссылка на портфолио");
+    if (!linkOf(v("#jLink"))) err.push(v("#jLink") ? "рабочая ссылка на портфолио (например, instagram.com/ник)" : "ссылка на портфолио");
     if (!/^@[A-Za-z0-9_]{5,32}$/.test("@" + tgName(v("#jTg")))) err.push("Telegram (ник от 5 символов: латинские буквы, цифры и _)");
     const fr = jFree.filter((r) => r.a && r.b && r.b >= r.a);
     if (!fr.length) err.push("хотя бы один период, когда вы свободны");
@@ -2960,7 +2971,7 @@ body.dk .search label:hover{background:#3b3733}
       rate: Math.min(...roles.map((x) => +jRate[x])),
       skills: v("#jSkills").split(",").map((s) => s.trim()).filter(Boolean),
       gear: roles.some((r) => GEAR.includes(r)) ? v("#jGear") : "",
-      link: v("#jLink"),
+      link: linkOf(v("#jLink")),
       files: jFiles.slice(),
       tg: "@" + tgName(v("#jTg")),
       photo: jPhoto,
