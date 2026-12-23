@@ -898,6 +898,8 @@ a.fi{color:inherit;text-decoration:none}
 @media(min-width:901px) and (max-width:1040px){.nav a{padding:7px 6px;font-size:13px}.logo span{display:none}}
 @media(max-width:560px){.rsum{grid-template-columns:1fr;gap:16px}.rs-n{display:flex;align-items:flex-end;gap:12px}.sc10>div{gap:3px}}
 
+.empty .btn{margin-top:18px}
+
 /* ===== Общая база: вход, загрузка, что видно в демо и что в рабочем режиме ===== */
 body.live .demo,body:not(.live) .only-live{display:none!important}
 .signin{display:none;justify-items:start;gap:14px;margin-bottom:16px}
@@ -1341,11 +1343,14 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
 <script>
 (() => {
   // ===== ОБЩАЯ БАЗА ДАННЫХ (Firebase) =====
-  // Пока здесь null, сайт работает в демо-режиме: всё хранится только в браузере.
-  // Чтобы включить базу, вставьте вместо null настройки веб-приложения из Firebase Console:
-  // { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }
-  // Эти настройки не секретные, данные защищают правила из файла firestore.rules.
-  var FB = window.KADR_FB || null;
+  // Настройки веб-приложения из Firebase Console. Они не секретные: данные защищают правила из firestore.rules.
+  // Если поставить здесь null, сайт вернётся в демо-режим с примерами, всё будет храниться только в браузере.
+  var FB = window.KADR_FB !== void 0 ? window.KADR_FB : {
+    apiKey: "AIzaSyAJm_Odx4teTniuHSrPR9GqhxZeGBZv6XI",
+    authDomain: "kadr-86176.firebaseapp.com",
+    projectId: "kadr-86176",
+    appId: "1:306034803375:web:78ae4f7329280e8d5d4a5a"
+  };
   var FB_VER = "13.5.1";
 
   // js/utils.js
@@ -2135,13 +2140,14 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     const q = $("#q").value.trim().toLowerCase(), role = $("#fRole").value, city = $("#fCity").value, day = $("#fDate").value;
     const list = visible().filter((c) => (!role || c.roles.includes(role)) && (!city || c.city === city) && (!day || freeOn(c, day)) && (!q || [c.name, c.gear, c.skills.join(" "), c.roles.join(" ")].join(" ").toLowerCase().includes(q)));
     $("#crewCount").textContent = `Найдено: ${list.length}`;
-    $("#crewGrid").innerHTML = list.length ? list.map(crewCard).join("") : '<div class="empty">Никого не нашли. Попробуйте другую дату или профессию.</div>';
+    $("#crewGrid").innerHTML = list.length ? list.map(crewCard).join("") : visible().length ? '<div class="empty">Никого не нашли. Попробуйте другую дату или профессию.</div>' : emptyCta("В каталоге пока никого нет.", "join", "Создать первый профиль");
     circleFree("#crewGrid");
     reveal();
   };
   ["#q", "#fRole", "#fCity", "#fDate"].forEach((s) => $(s).addEventListener("input", renderCrew));
 
   // js/pages/home.js
+  var emptyCta = (t, to, b) => `<div class="empty"><p>${t}</p><a class="btn red sm" href="#${to}">${b}</a></div>`;
   var renderHome = () => {
     $("#roleChips").innerHTML = ROLES.map((r) => `<button type="button" data-role="${esc(r)}">${ic(roleIc(r))}${esc(r)}</button>`).join("");
     $("#stCrew").textContent = visible().length;
@@ -2153,10 +2159,10 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     $("#hReel").innerHTML = reel();
     const N = PB.length, M = PB.reduce((n, p) => n + vac(p).length, 0);
     $("#hNews").innerHTML = N ? `<span class="rec"></span><span><b>Сейчас ${N} ${pl(N, "проект ищет", "проекта ищут", "проектов ищут")} людей</b> · ${M} ${pl(M, "вакансия", "вакансии", "вакансий")}</span>` : `<span class="rec"></span><span>Пока нет открытых проектов, разместите первый</span>`;
-    $("#hProj").innerHTML = PB.slice(0, 3).map(frame).join("");
-    $("#hRent").innerHTML = S.rent.filter((g) => g.kind === "give").slice(0, 4).map(gearCard).join("");
+    $("#hProj").innerHTML = PB.slice(0, 3).map(frame).join("") || emptyCta("Проектов пока нет. Ваш может стать первым.", "cabinet", "Разместить проект");
+    $("#hRent").innerHTML = S.rent.filter((g) => g.kind === "give").slice(0, 4).map(gearCard).join("") || emptyCta("Объявлений пока нет. Сдайте свою камеру, свет или звук.", "rent", "Разместить объявление");
     const wk = visible().filter((c) => range(add(0), add(6)).some((d) => freeOn(c, d))).slice(0, 4);
-    $("#hFree").innerHTML = wk.map(crewCard).join("");
+    $("#hFree").innerHTML = wk.map(crewCard).join("") || (visible().length ? emptyCta("На этой неделе все заняты. Посмотрите другие даты.", "specialists", "Открыть каталог") : emptyCta("KADR только открылся. Создайте профиль, и продюсеры увидят вас первыми.", "join", "Создать профиль"));
     circleFree("#hFree");
     const all = S.crew.flatMap((c) => c.reviews.map((v) => ({ ...v, c }))).filter((v) => !v.mine && txtOf(v) && score(v) >= 9).sort((a, b) => a.t.length - b.t.length);
     const q = all[0];
@@ -2284,7 +2290,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
   var renderCast = () => {
     const role = $("#cRole").value;
     const list = pub().filter((p) => !role || vac(p).some((r) => r.role === role)).map((p, i) => ({ p, i, k: liked(p) ? 0 : 1 })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.p);
-    $("#castList").innerHTML = list.length ? list.map((p) => cframe(p, role)).join("") : '<div class="empty">Пока нет проектов с такой вакансией.</div>';
+    $("#castList").innerHTML = list.length ? list.map((p) => cframe(p, role)).join("") : role ? '<div class="empty">Пока нет проектов с такой вакансией.</div>' : emptyCta("Открытых проектов пока нет.", "cabinet", "Разместить проект");
     $("#castThumbs").innerHTML = list.map((p, i) => `<button type="button" class="thumb vf" data-thumb="${esc(p.id)}" aria-label="Перейти к проекту ${esc(p.title)}">
     <span class="th-img">${pscene(p, 160)}</span><span class="th-t">${String(i + 1).padStart(2, "0")} · ${esc(p.title)}</span></button>`).join("");
     $("#castThumbs").hidden = !list.length;
