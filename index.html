@@ -7,7 +7,7 @@
 <title>KADR — съёмочная группа и актёры</title>
 <meta name="claude:search" content="Прототип платформы KADR для поиска съёмочной группы и актёров: каталог специалистов с фильтрами, открытые проекты с вакансиями и откликами, кабинет продюсера, срочный поиск и анкета профиля. Тёмный «кинозальный» дизайн: большие кадры проектов, коллаж, билет-виджет и пометки красной ручкой. Похоже на кастинговую площадку или биржу работников кино.">
 
-<meta name="description" content="KADR — платформа для поиска съёмочной группы и актёров: операторы, звукорежиссёры, художники, гримёры, гафферы, монтажёры и актёры с портфолио и свободными датами. Продюсер публикует проект, собирает отклики и утверждает команду.">
+<meta name="description" content="KADR — платформа для поиска съёмочной группы и актёров: режиссёры, продюсеры, операторы, звукорежиссёры, гримёры, монтажёры и актёры с портфолио, отзывами и свободными датами. Аренда техники напрямую у владельцев. Продюсер публикует проект, собирает отклики и утверждает команду.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23a8423c'/%3E%3Ctext x='16' y='25' font-family='Arial Black,Arial' font-weight='900' font-size='24' text-anchor='middle' fill='%231a1a1a'%3EK%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -836,6 +836,68 @@ div.sr{cursor:default}
   div.sr:not(.col):not(.quiet){flex-wrap:wrap}
 }
 
+/* ===== Отзывы: звёзды с частичной заливкой, сводка, шкала 1-10 ===== */
+.stars{--c:var(--red);display:inline-block;color:transparent;background:linear-gradient(90deg,var(--c) var(--p,100%),rgba(127,120,110,.35) var(--p,100%));-webkit-background-clip:text;background-clip:text}
+.mod.dark .stars,[data-view=home] .quote cite .stars{--c:#e08a80;color:transparent}
+.rsum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;margin:4px 0 22px}
+.rs-n b{display:block;font:500 68px/.9 var(--fd)}
+.rs-n span{display:block;margin-top:8px;font:500 12px/1.4 var(--fm);color:var(--mute)}
+.rs-k{display:grid;gap:10px}
+.rs-k div{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 34px;gap:12px;align-items:center;font-size:14px}
+.rs-k i{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) var(--p),var(--hair) var(--p))}
+.rs-k b{font:500 16px var(--fd);text-align:right}
+.mod.dark .rs-n span{color:var(--pdim)}
+.mod.dark .rs-k i{background:linear-gradient(90deg,#e08a80 var(--p),var(--pline) var(--p))}
+.rev{align-content:start}
+.rev-k{font:500 12px/1.5 var(--fm);color:var(--mute)}
+.mod.dark .rev-k{color:var(--pdim)}
+.rvf{display:grid;gap:18px;margin-top:20px}
+.sc10{border:0;margin:0;padding:0}
+.sc10 legend{padding:0;margin-bottom:8px;font:500 18px var(--fd)}
+.sc10>div{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.sc10 label{position:relative;cursor:pointer}
+.sc10 input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.sc10 span{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--white);font:500 16px var(--fd);transition:background .15s,color .15s}
+.sc10 label:hover span{border-color:var(--ink)}
+/* закрашены все цифры до выбранной, как звёзды */
+.sc10 label:has(input:checked) span,.sc10 label:has(~label input:checked) span{background:var(--red);border-color:var(--red);color:#fff}
+.sc10 input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+.mine-rev{margin-bottom:16px}
+.mine-rev .fs-h{justify-content:space-between;flex-wrap:wrap}
+body .mod:not(.dark) .btn.ghost{color:var(--ink);border-color:var(--line)}
+body .mod:not(.dark) .btn.ghost:hover{border-color:var(--ink)}
+.cab-end{align-items:center;justify-content:space-between;margin-top:20px}
+.ck-h{flex:1 0 100%;margin-top:8px;font:500 12px/1.3 var(--fm);color:var(--mute)}
+.ck-h:first-child{margin-top:0}
+.rchips button{display:inline-flex;align-items:center;gap:7px}
+.rchips .i{width:16px;height:16px}
+
+/* ===== Аренда техники ===== */
+.gcard{cursor:default}
+.g-img{position:relative;display:grid;place-items:center;aspect-ratio:16/9}
+.g-img svg{width:42%;max-width:110px;fill:none;stroke:currentColor;stroke-width:.9;stroke-linecap:round;stroke-linejoin:round}
+.g-kind{position:absolute;top:12px;left:12px;padding:4px 11px;border-radius:999px;background:var(--paper);color:var(--ink);font:500 12px/1.3 var(--ft)}
+.g-kind.need{background:var(--red);color:#fff}
+.g-body{display:flex;flex-direction:column;gap:9px;flex:1;padding:16px}
+.g-t{font-size:22px;line-height:1.12}
+.g-d{font-size:14px;line-height:1.45;color:var(--psoft)}
+.g-p{margin-top:auto;padding-top:6px;font:500 22px/1 var(--fd)}
+.g-p small,.fi .pay small{margin-left:3px;font:500 12px var(--fm);color:var(--pdim)}
+.g-w{padding-top:11px;border-top:1px solid var(--pline);font-size:14px;color:var(--psoft)}
+.g-w button{padding:0;border:0;background:none;color:var(--paper);font:500 14px var(--ft);text-decoration:underline;text-decoration-color:var(--pdim);text-underline-offset:4px;cursor:pointer}
+.g-w button:hover{text-decoration-color:currentColor}
+.g-w button span{color:#e08a80;margin-left:4px}
+.gcard .btn.ghost{color:var(--paper);border-color:rgba(239,236,230,.3)}
+.gcard .btn.ghost:hover{border-color:var(--paper)}
+a.fi{color:inherit;text-decoration:none}
+@media(max-width:900px){.tabbar{grid-template-columns:repeat(6,1fr)}}
+.nav a{white-space:nowrap}
+@media(max-width:900px){.filters label:last-child{grid-column:1/-1}}
+/* На узком ноутбуке пункт «Настройки» прячем: он есть на странице «Мой профиль» */
+@media(min-width:901px) and (max-width:1300px){.top .wrap{gap:12px}.nav{gap:0}.nav a{padding:7px 9px;font-size:13.5px}.nav [data-v=settings]{display:none}}
+@media(min-width:901px) and (max-width:1040px){.nav a{padding:7px 6px;font-size:13px}.logo span{display:none}}
+@media(max-width:560px){.rsum{grid-template-columns:1fr;gap:16px}.rs-n{display:flex;align-items:flex-end;gap:12px}.sc10>div{gap:3px}}
+
 /* Мелкие подписи — не меньше 12px, чтобы читались */
 .eyebrow,.by,.search label span,.cs span,.pill,.rate,.note,.fno,.count,.foot,.quote cite,.tag-sq,.who span,.price small{font-size:12px}
 
@@ -912,6 +974,7 @@ div.sr{cursor:default}
     <nav class="nav" id="nav" aria-label="Разделы">
       <a href="#specialists" data-v="specialists">Специалисты<sup class="cnt" id="nCrew"></sup></a>
       <a href="#castings" data-v="castings">Открытые проекты<sup class="cnt" id="nProj"></sup></a>
+      <a href="#rent" data-v="rent">Аренда техники</a>
       <a href="#cabinet" data-v="cabinet">Кабинет продюсера</a>
       <a href="#join" data-v="join">Мой профиль</a>
       <a href="#settings" data-v="settings">Настройки</a>
@@ -938,6 +1001,7 @@ div.sr{cursor:default}
 <nav class="tabbar" aria-label="Разделы">
   <a href="#specialists" data-v="specialists"><i data-ic="users"></i>Каталог</a>
   <a href="#castings" data-v="castings"><i data-ic="film"></i>Проекты</a>
+  <a href="#rent" data-v="rent"><i data-ic="cam"></i>Техника</a>
   <a href="#urgent" data-v="urgent" class="hot"><span class="burst sm" aria-hidden="true"></span><i data-ic="bolt"></i>Срочно</a>
   <a href="#cabinet" data-v="cabinet"><i data-ic="clap"></i>Кабинет</a>
   <a href="#join" data-v="join"><i data-ic="user"></i>Профиль</a>
@@ -959,13 +1023,13 @@ div.sr{cursor:default}
         <p class="h-geo" aria-hidden="true">43°14′N 76°53′E <span>TC <span id="tc">00:00:00:00</span></span></p>
         <a class="h-pill" href="#cabinet" id="hPost"><span class="rec"></span>Разместить проект</a>
         <a class="h-news" href="#castings" id="hNews"></a>
-        <nav class="h-links" aria-label="Быстрые ссылки"><a href="#specialists">Каталог</a><a href="#castings">Проекты</a><a href="#urgent">Срочно</a></nav>
+        <nav class="h-links" aria-label="Быстрые ссылки"><a href="#specialists">Каталог</a><a href="#castings">Проекты</a><a href="#rent">Техника</a><a href="#urgent">Срочно</a></nav>
       </div>
     </div>
     <div class="wrap h-low">
       <div class="h-lead">
-        <p class="lead-big">Найдите оператора, звукорежиссёра, гримёра или актёра на свой проект</p>
-        <p class="sub">Профили с фото, портфолио, навыками, опытом и свободными датами. Продюсер видит отклики по каждой вакансии в одном месте, без переписок в чатах.</p>
+        <p class="lead-big">Найдите режиссёра, оператора, гримёра или актёра на свой проект</p>
+        <p class="sub">Профили с фото, портфолио, отзывами и свободными датами. Продюсер видит отклики по каждой вакансии в одном месте, без переписок в чатах.</p>
       </div>
       <div class="h-arrow rv" aria-hidden="true"><em>начни отсюда</em><svg class="pen" viewBox="0 0 120 70" preserveAspectRatio="none"><path pathLength="1" d="M8 10c34-6 74 2 92 26 6 9 8 18 6 28m-14-12 14 13 9-17"/></svg></div>
       <form class="search" id="hSearch">
@@ -1002,14 +1066,21 @@ div.sr{cursor:default}
     </div>
   </div>
 
+  <div class="wrap">
+    <div class="sec">
+      <div class="sec-h"><span class="sn">(03)</span><h2>Техника напрямую</h2><a class="btn ghost sm" href="#rent">Все объявления<i data-ic="arrow"></i></a></div>
+      <div class="grid" id="hRent"></div>
+    </div>
+  </div>
+
   <!-- Красный блок с отзывом из базы -->
   <div class="quote" id="hQuote"></div>
 
   <div class="paths-wrap">
-    <div class="wrap"><div class="sec-h"><span class="sn">(03)</span><h2>Для продюсеров и специалистов</h2></div></div>
+    <div class="wrap"><div class="sec-h"><span class="sn">(04)</span><h2>Для продюсеров и специалистов</h2></div></div>
     <div class="paths">
-      <div class="path p1"><span class="tag-sq">Сцена 03 / А</span><h3>Продюсерам и режиссёрам</h3><ul><li>Проект с адресом, описанием и требованиями к каждой вакансии</li><li>Отклики по вакансиям: шорт-лист, утверждение, отказ</li><li>Подбор свободных людей из базы и срочный поиск</li></ul><a class="btn light" href="#cabinet">Открыть кабинет<i data-ic="arrow"></i></a></div>
-      <div class="path p2"><span class="tag-sq">Сцена 03 / Б</span><h3>Съёмочной группе и актёрам</h3><ul><li>Один профиль вместо десятка сообщений: фото, портфолио, опыт</li><li>Свободные даты, чтобы предлагали только подходящие проекты</li><li>Отклик на проект одной кнопкой и отзывы после съёмок</li></ul><a class="btn" href="#join">Создать профиль<i data-ic="arrow"></i></a></div>
+      <div class="path p1"><span class="tag-sq">Сцена 04 / А</span><h3>Продюсерам и режиссёрам</h3><ul><li>Проект с адресом, описанием и требованиями к каждой вакансии</li><li>Отклики по вакансиям: шорт-лист, утверждение, отказ</li><li>Подбор свободных людей из базы и срочный поиск</li></ul><a class="btn light" href="#cabinet">Открыть кабинет<i data-ic="arrow"></i></a></div>
+      <div class="path p2"><span class="tag-sq">Сцена 04 / Б</span><h3>Съёмочной группе и актёрам</h3><ul><li>Один профиль вместо десятка сообщений: фото, портфолио, опыт</li><li>Свободные даты, чтобы предлагали только подходящие проекты</li><li>Отклик на проект одной кнопкой и отзывы после съёмок</li><li>Своя техника не простаивает: её можно сдать в аренду</li></ul><a class="btn" href="#join">Создать профиль<i data-ic="arrow"></i></a></div>
     </div>
   </div>
 </section>
@@ -1036,6 +1107,21 @@ div.sr{cursor:default}
       <nav class="thumbs" id="castThumbs" aria-label="Проекты на странице"></nav>
       <div id="castList"></div>
     </div>
+  </div>
+</section>
+
+<!-- ===== Аренда техники ===== -->
+<section data-view="rent" hidden>
+  <div class="wrap view">
+    <div class="vh" data-ghost="Техника"><div><span class="eyebrow">Напрямую, без рентала</span><h1>Аренда техники</h1><p class="lead">Камеры, свет и звук у тех, кто сам снимает. Можно сдать своё или написать, что ищете.</p></div><button class="btn red" type="button" id="gAdd"><i data-ic="plus"></i>Разместить объявление</button></div>
+    <div class="filters">
+      <label class="f"><span>Поиск</span><input id="gQ" placeholder="Модель, имя, описание"></label>
+      <label class="f"><span>Объявления</span><select id="gKind"><option value="">Все</option><option value="give">Сдают технику</option><option value="need">Ищут технику</option></select></label>
+      <label class="f"><span>Категория</span><select id="gCat"></select></label>
+      <label class="f"><span>Город</span><select id="gCity"></select></label>
+    </div>
+    <div class="grid" id="gGrid"></div>
+    <p class="note" style="margin-top:18px">О залоге, доставке и состоянии техники договаривайтесь с владельцем до съёмки.</p>
   </div>
 </section>
 
@@ -1097,6 +1183,8 @@ div.sr{cursor:default}
 <section data-view="join" hidden>
   <div class="wrap view narrow">
     <div class="vh" data-ghost="Анкета"><div><span class="eyebrow">Анкета</span><h1 id="jTitle">Профиль в KADR</h1><p class="lead">Все поля со звёздочкой обязательны: продюсеры не рассматривают профили без фото, портфолио и контакта.</p></div><a class="btn ghost sm" href="#settings"><i data-ic="sliders"></i>Настройки</a></div>
+    <!-- Оценки и отзывы обо мне: видно, когда профиль создан -->
+    <div class="fs mine-rev" id="jMine" hidden></div>
     <form class="jform" id="jForm" novalidate>
 
       <!-- Главный переключатель: ищу ли я сейчас работу -->
@@ -1274,18 +1362,38 @@ div.sr{cursor:default}
   var money = (n) => Number(n || 0).toLocaleString("ru-RU") + " ₸";
   var nshift = (n) => n + " " + (n % 10 === 1 && n % 100 !== 11 ? "смена" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "смены" : "смен");
   var ini = (n) => String(n).split(" ").map((w) => w[0] || "").slice(0, 2).join("").toUpperCase();
-  var stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+  var stars = (n) => `<span class="stars" role="img" aria-label="Оценка ${n.toFixed(1)} из 10" style="--p:${n * 10}%">★★★★★</span>`;
+  var pl = (n, one, few, many) => {
+    const a = n % 10, b = n % 100;
+    return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
+  };
+  var years = (n) => n + " " + pl(n, "год", "года", "лет");
   var kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(n / 1024)) + " КБ";
   var opts = (arr, all) => (all ? `<option value="">${all}</option>` : "") + arr.map((x) => `<option>${esc(x)}</option>`).join("");
 
   // js/data.js
-  var ROLES = ["Оператор-постановщик", "Звукорежиссёр", "Художник-постановщик", "Гримёр", "Гаффер", "Монтажёр", "Колорист", "Фокус-пуллер", "Костюмер", "Актёр / актриса", "Второй режиссёр"];
+  var ROLE_GROUPS = [
+    ["Режиссура и продакшн", ["Режиссёр", "Второй режиссёр", "Генеральный продюсер", "Креативный продюсер", "Исполнительный продюсер", "Линейный продюсер"]],
+    ["Камера и свет", ["Оператор-постановщик", "Фокус-пуллер", "Гаффер"]],
+    ["Звук", ["Звукорежиссёр"]],
+    ["Художники, грим, костюм", ["Художник-постановщик", "Гримёр", "Костюмер"]],
+    ["Монтаж и цвет", ["Монтажёр", "Колорист"]],
+    ["Актёры", ["Актёр / актриса"]]
+  ];
+  var ROLES = ROLE_GROUPS.flatMap((g) => g[1]);
+  var roleOpts = (all, sel) => (all ? `<option value="">${all}</option>` : "") + ROLE_GROUPS.map(([g, rs]) => `<optgroup label="${esc(g)}">${rs.map((x) => `<option ${x === sel ? "selected" : ""}>${esc(x)}</option>`).join("")}</optgroup>`).join("");
+  // По чему оценивают человека в отзыве, каждая оценка от 1 до 10
+  var CRIT = [["pun", "Пунктуальность"], ["pro", "Профессионализм"], ["com", "Общение"]];
+  var RCATS = ["Камера", "Оптика", "Свет", "Звук", "Стабилизация", "Другое"];
   var GEAR = ["Оператор-постановщик", "Звукорежиссёр", "Гаффер", "Фокус-пуллер"];
   var ACT = "Актёр / актриса";
   var CITIES = ["Алматы", "Астана", "Шымкент"];
   var STL = { new: "Новый", short: "Шорт-лист", ok: "Утверждён", no: "Отказ", inv: "Приглашён" };
   var PTYPES = { "Кино": ["Короткий метр", "Полный метр"], "Сериал": ["Сериал"], "Реклама": ["Реклама"], "Клип": ["Клип"], "Контент для бренда": ["Контент для бренда"] };
   var TRAVEL = ["Только мой город", "Другие города Казахстана", "За рубеж"];
+  // Оценки в отзывах-примерах: пунктуальность, профессионализм, общение
+  var k10 = (pun, pro, com) => ({ pun, pro, com });
+  var K10 = { c1: [k10(10, 9, 9), k10(9, 10, 9)], c2: [k10(9, 10, 9)], c3: [k10(7, 9, 8)], c4: [k10(9, 10, 9), k10(9, 9, 10)], c5: [k10(6, 9, 8)], c6: [k10(10, 9, 9)], c7: [], c8: [k10(9, 10, 9)], c9: [k10(9, 10, 9)], c10: [], c11: [k10(8, 8, 8)], c12: [k10(10, 10, 9)], c13: [k10(9, 9, 10)], c14: [k10(9, 9, 9)], c15: [k10(8, 9, 8)] };
   var seed = () => {
     const c = (id, name, roles, city, exp, rate, skills, gear, tg, free, hist, edu, reviews, actor) => ({ id, name, roles, city, exp, rate, skills, gear, tg, link: "", files: [], photo: null, sample: true, free: free.map(([a, b]) => [add(a), add(b)]), hist, edu, reviews, actor: actor || null });
     return {
@@ -1301,7 +1409,21 @@ div.sr{cursor:default}
         c("c9", "Даурен Жумабеков", ["Актёр / актриса"], "Алматы", 5, 4e4, ["конный спорт", "сценический бой"], "", "@dauren_actor", [[0, 13], [16, 45]], [{ p: "Сериал «Ауыл»", r: "Роль второго плана", w: "2026-01", where: "Алматы" }], "КазНАИ им. Жургенова, актёрское мастерство, 2020", [{ by: "Кастинг-директор", s: 5, t: "Сильные пробы, держит сцену." }], { sex: "м", amin: 25, amax: 35, h: 182, look: "Азиатская внешность, спортивное телосложение; казахский, русский, английский" }),
         c("c10", "Камила Оспанова", ["Актёр / актриса"], "Алматы", 2, 3e4, ["вокал", "танцы"], "", "@kamila_act", [[0, 45]], [{ p: "Студенческий короткий метр «Сұлу»", r: "Главная роль", w: "2026-05", where: "Алматы" }], "Театральная студия «Жас Сахна», 2023", [], { sex: "ж", amin: 18, amax: 24, h: 165, look: "Длинные тёмные волосы, хрупкое телосложение; казахский, русский" }),
         c("c11", "Нурсултан Беков", ["Звукорежиссёр", "Монтажёр"], "Астана", 3, 3e4, ["звук для интервью", "монтаж"], "Sound Devices MixPre-6", "@nur_sound", [[0, 45]], [{ p: "Корпоративные видео", r: "Звукорежиссёр", w: "2026-09", where: "Астана" }], "", [{ by: "Контент для бренда", s: 4, t: "Хорошо, рекомендую." }]),
-        c("c12", "Асель Тулегенова", ["Второй режиссёр"], "Алматы", 6, 45e3, ["вызывные листы", "план съёмок", "работа с массовкой"], "", "@asel_2nd", [[0, 3], [8, 45]], [{ p: "Сериал «Көрші»", r: "Второй режиссёр", w: "2026-04", where: "Алматы" }], "КазНУ, менеджмент, 2017", [{ by: "Сериал", s: 5, t: "Площадка работала как часы." }])
+        c("c12", "Асель Тулегенова", ["Второй режиссёр"], "Алматы", 6, 45e3, ["вызывные листы", "план съёмок", "работа с массовкой"], "", "@asel_2nd", [[0, 3], [8, 45]], [{ p: "Сериал «Көрші»", r: "Второй режиссёр", w: "2026-04", where: "Алматы" }], "КазНУ, менеджмент, 2017", [{ by: "Сериал", s: 5, t: "Площадка работала как часы." }]),
+        c("c13", "Алихан Досжанов", ["Режиссёр"], "Алматы", 6, 8e4, ["короткий метр", "работа с актёрами", "клипы"], "", "@alikhan_dir", [[0, 8], [12, 45]], [{ p: "Короткий метр «Сад»", r: "Режиссёр", w: "2026-05", where: "Алматы" }], "КазНАИ им. Жургенова, режиссура, 2020", [{ by: "Актриса короткого метра", s: 5, t: "Объясняет задачу так, что сразу понятно, что играть." }]),
+        c("c14", "Жанель Сарсенова", ["Креативный продюсер", "Генеральный продюсер"], "Алматы", 9, 9e4, ["разработка идеи", "питчинг", "бюджет"], "", "@zhanel_prod", [[0, 45]], [{ p: "Сериал «Көрші»", r: "Креативный продюсер", w: "2026-04", where: "Алматы" }], "КазНУ, журналистика, 2015", [{ by: "Сценарист сериала", s: 5, t: "Всегда на связи, правки по делу." }]),
+        c("c15", "Бекзат Омаров", ["Линейный продюсер", "Исполнительный продюсер"], "Астана", 5, 6e4, ["смета", "локации и разрешения", "логистика"], "", "@bekzat_line", [[1, 45]], [{ p: "Реклама автомобиля", r: "Линейный продюсер", w: "2026-07", where: "Астана" }], "", [{ by: "Реклама авто", s: 4, t: "Уложились в смету, один раз поменялась локация." }])
+      ].map((x) => {
+        x.reviews.forEach((v, i) => v.k = K10[x.id][i]);
+        return x;
+      }),
+      rent: [
+        { id: "r1", kind: "give", cat: "Камера", title: "Sony FX6, 2 аккумулятора, карты", price: 45e3, city: "Алматы", desc: "Можно вместе со мной как оператором.", cid: "c1", sample: true },
+        { id: "r2", kind: "give", cat: "Звук", title: "Zoom F8n и 2 петлички Sennheiser", price: 18e3, city: "Алматы", desc: "Бум и кабели в комплекте.", cid: "c2", sample: true },
+        { id: "r3", kind: "give", cat: "Свет", title: "Генератор 20 кВт", price: 6e4, city: "Алматы", desc: "Привезу на площадку сам, доставка по городу.", cid: "c5", sample: true },
+        { id: "r4", kind: "need", cat: "Оптика", title: "Ищу макрообъектив на 1 день", price: 15e3, city: "Алматы", desc: "Предметная съёмка напитков, байонет Sony E.", cid: "c7", from: add(12), to: add(12), sample: true },
+        { id: "r5", kind: "give", cat: "Стабилизация", title: "Фоллоу-фокус Tilta, беспроводной", price: 12e3, city: "Алматы", desc: "Помогу настроить под ваши объективы.", cid: "c7", sample: true },
+        { id: "r6", kind: "give", cat: "Звук", title: "Sound Devices MixPre-6", price: 14e3, city: "Астана", desc: "Рекордер с сумкой и питанием.", cid: "c11", sample: true }
       ],
       open: [
         { id: "o1", title: "Клип «Түнгі қала»", type: "Клип", producer: "Продакшн Nomad Frame", city: "Алматы", addr: "пр. Абая 44, крыша бизнес-центра", start: add(6), end: add(7), desc: "Ночной клип для молодой поп-исполнительницы: прогулка по крышам и улицам города. Пойдёт на YouTube и в Reels.", roles: [
@@ -1352,17 +1474,40 @@ div.sr{cursor:default}
     m.className = "mod" + (cls ? " " + cls : "");
     m.innerHTML = '<button class="x" data-close aria-label="Закрыть">×</button>' + h;
     m.scrollTop = 0;
+    if ($("#ovl").hidden) lastFocus = document.activeElement;
+    $(".cur")?.classList.remove("on");
     $("#ovl").hidden = false;
+    m.querySelector("[data-close]").focus({ preventScroll: true });
+  };
+  var lastFocus = null;
+  // Окно «Вы уверены?»: cb выполнится только после нажатия на красную кнопку
+  var onYes = null;
+  var confirmM = (title, text, yes, cb) => {
+    onYes = cb;
+    openM(`<div class="confirm"><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="acts"><button class="btn red" type="button" data-yes>${esc(yes)}</button><button class="btn ghost" type="button" data-close>Отмена</button></div></div>`);
   };
   var closeM = () => {
+    if ($("#ovl").hidden) return;
     $("#ovl").hidden = true;
+    if (lastFocus?.isConnected) lastFocus.focus({ preventScroll: true });
     document.querySelectorAll("[data-open].on").forEach((el) => el.classList.remove("on"));
   };
   $("#ovl").addEventListener("click", (e) => {
-    if (e.target.id === "ovl" || e.target.closest("[data-close]")) closeM();
+    if (e.target.closest("[data-yes]")) {
+      const cb = onYes;
+      onYes = null;
+      closeM();
+      cb?.();
+    } else if (e.target.id === "ovl" || e.target.closest("[data-close]")) closeM();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeM();
+    if (e.key === "Tab" && !$("#ovl").hidden) {
+      const f = [...$("#mod").querySelectorAll("a[href],button:not([disabled]),input:not([type=hidden]),select,textarea")].filter((x) => x.offsetParent);
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) (e.preventDefault(), z.focus());
+      else if (!e.shiftKey && document.activeElement === z) (e.preventDefault(), a.focus());
+    }
   });
   var renderAll = () => {
   };
@@ -1394,7 +1539,37 @@ div.sr{cursor:default}
     S.set = { ...DEF_SET, ...s, notif: { ...DEF_SET.notif, ...s.notif || {} } };
     S.prod = { name: "", city: "Алматы", site: "", autoNo: false, ...S.prod || {} };
     if (!S.applied) S.applied = [];
+    // Старые сохранённые данные: добавляем новые примеры и оценки по 10-балльной шкале
+    const f = seed();
+    if (!S.rent) {
+      S.rent = f.rent;
+      f.crew.forEach((c) => {
+        const old = byId(c.id);
+        if (!old) S.crew.push(c);
+        else if (old.sample) c.reviews.forEach((v) => {
+          const o = old.reviews.find((x) => x.t === v.t && x.by === v.by);
+          if (o) o.k = v.k;
+        });
+      });
+    }
+    // У примеров даты считаются от сегодняшнего дня, иначе через месяц все «заняты», а проекты в прошлом
+    if (S.day !== add(0)) {
+      S.day = add(0);
+      f.crew.forEach((c) => {
+        const o = byId(c.id);
+        if (o && o.sample) o.free = c.free;
+      });
+      [...f.open, ...f.mine].forEach((p) => {
+        const o = [...S.open, ...S.mine].find((x) => x.id === p.id);
+        if (o) Object.assign(o, { start: p.start, end: p.end });
+      });
+      f.rent.forEach((g) => {
+        const o = S.rent.find((x) => x.id === g.id);
+        if (o && g.from) Object.assign(o, { from: g.from, to: g.to });
+      });
+    }
   };
+  var byId = (id) => S.crew.find((c) => c.id === id);
   norm();
   var save = () => {
     try {
@@ -1408,11 +1583,24 @@ div.sr{cursor:default}
     norm();
     save();
   };
-  var byId = (id) => S.crew.find((c) => c.id === id);
   var isOpen = (c) => c.open !== false && (c.id !== S.me || S.set.consent);
   var visible = () => S.crew.filter(isOpen);
   var curProject = () => S.mine.find((x) => x.id === S.cur);
-  var rat = (c) => c.reviews.length ? (c.reviews.reduce((a, r) => a + r.s, 0) / c.reviews.length).toFixed(1) : null;
+  // Вакансия открыта, пока на неё никого не утвердили
+  var roleOpen = (r) => !(r.apps || []).some((a) => a.st === "ok");
+  // Всё, что видно в «Открытых проектах»: мои проекты и проекты других, где ещё ищут людей
+  var pub = () => [...S.mine, ...S.open].filter((p) => p.end >= add(0) && p.roles.some(roleOpen));
+  var isMine = (p) => S.mine.includes(p);
+  var vac = (p) => p.roles.filter(roleOpen);
+  var prodOf = (p) => p.producer || (isMine(p) && S.prod.name) || "Независимая команда";
+  // Оценка отзыва из 10. Старые отзывы хранили звёзды из 5
+  var score = (v) => v.k ? CRIT.reduce((a, [k]) => a + v.k[k], 0) / CRIT.length : v.s * 2;
+  var rat = (c) => c.reviews.length ? (c.reviews.reduce((a, r) => a + score(r), 0) / c.reviews.length).toFixed(1) : null;
+  var ratBy = (c, k) => {
+    const l = c.reviews.filter((v) => v.k);
+    return l.length ? l.reduce((a, v) => a + v.k[k], 0) / l.length : null;
+  };
+  var txtOf = (v) => v.t === "Без комментария" ? "" : v.t;
   var freeOn = (c, day) => c.free.some(([a, b]) => day >= a && day <= b);
   var freeRange = (c, a, b) => range(a, b).every((d) => freeOn(c, d));
   var nextFree = (c) => {
@@ -1427,6 +1615,21 @@ div.sr{cursor:default}
 
   // js/icons.js
   var P = {
+    cam: '<rect x="3" y="9" width="12" height="10" rx="1.5"/><path d="m15 12 6-3v10l-6-3"/><circle cx="6.5" cy="5.5" r="2.5"/><circle cx="12" cy="6" r="2"/>',
+    lens: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M9.5 11A3 3 0 0 1 12 9"/>',
+    lamp: '<path d="M6 4h9l3 8H3zM10.500 12v8M6 21l4.500-4 4.500 4"/><path d="M20 4l2-1M21 8h2"/>',
+    mic: '<rect x="9" y="2.500" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>',
+    gimbal: '<rect x="8" y="3" width="8" height="6" rx="1"/><path d="M5 6h3M5 6v6h7M12 12v9M9.500 21h5"/>',
+    box: '<path d="M3.500 8 12 3.500 20.500 8v8.500L12 21l-8.500-4.500zM3.500 8 12 12.500 20.500 8M12 12.500V21"/>',
+    horn: '<path d="M3 10v4h3.500L16 19V5l-9.500 5zM19 9a4.500 4.500 0 0 1 0 6M7 14l1.500 6h2.500L9.700 15.700"/>',
+    board: '<rect x="5" y="4.500" width="14" height="16.500" rx="1.500"/><path d="M9 3h6v3.500H9zM8.500 11h7M8.500 14.500h7M8.500 18h4"/>',
+    bag: '<rect x="3" y="7.500" width="18" height="12.500" rx="1.500"/><path d="M8.500 7.500V4.500h7v3M3 13h18M12 11.500v3"/>',
+    frameic: '<path d="M4 20 15 9M13 7l4 4 3.500-3.500a2.800 2.800 0 0 0-4-4z"/><path d="M4 20l1-4M4 20l4-1M3 4h6v6H3z"/>',
+    brush: '<path d="M14 10 20.500 3.500M10 12l3.500 3.500 2-3-2.500-2.500z"/><path d="M10 12c-4 0-4 5-7 7.500 5 1.500 10 0 10.500-4"/>',
+    hanger: '<path d="M9.500 6a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .7-1 1.700L21 17.500H3L12 10"/>',
+    cut: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.500 8 20 18M8.500 16 20 6"/>',
+    rgb: '<circle cx="12" cy="8.500" r="5.500"/><circle cx="8" cy="15" r="5.500"/><circle cx="16" cy="15" r="5.500"/>',
+    mask: '<path d="M4 5c5 2 11 2 16 0v7c0 5-4 8-8 9-4-1-8-4-8-9zM7.500 10c1-1 2-1 3 0M13.500 10c1-1 2-1 3 0M8.500 14c2 2.500 5 2.500 7 0"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',
     film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
@@ -1446,6 +1649,9 @@ div.sr{cursor:default}
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     file: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/>'
   };
+  var ROLE_IC = { "Режиссёр": "horn", "Второй режиссёр": "board", "Оператор-постановщик": "cam", "Фокус-пуллер": "lens", "Гаффер": "lamp", "Звукорежиссёр": "mic", "Художник-постановщик": "frameic", "Гримёр": "brush", "Костюмер": "hanger", "Монтажёр": "cut", "Колорист": "rgb", "Актёр / актриса": "mask" };
+  var roleIc = (r) => ROLE_IC[r] || "bag";
+  var CAT_IC = { "Камера": "cam", "Оптика": "lens", "Свет": "lamp", "Звук": "mic", "Стабилизация": "gimbal", "Другое": "box" };
   var ic = (name) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[name] || ""}</svg>`;
   var fillIcons = (root2 = document) => root2.querySelectorAll("i[data-ic]").forEach((el) => {
     el.outerHTML = ic(el.dataset.ic);
@@ -1458,33 +1664,35 @@ div.sr{cursor:default}
   var BODY = '<circle cx="50" cy="40" r="15"/><path d="M14 106c0-29 16-46 36-46s36 17 36 46z"/>';
   var figure = (x, s, fg) => `<g transform="translate(${x} ${100 - 100 * s}) scale(${s})">
   <g fill="${fg}" opacity=".35" filter="url(#mblur)" transform="translate(12 0)">${BODY}</g><g fill="${fg}" opacity=".9" filter="url(#soft)">${BODY}</g></g>`;
-  var shot = (key, people = 1) => {
-    const h = hash(key);
+  // Заглушка вместо фото: силуэт и знак профессии за спиной
+  var shot = (c) => {
+    const h = hash(c.id);
     const [bg, fg] = TONES[h % TONES.length];
-    const figs = people === 1 ? figure(-8 + h % 20, 1, fg) : [0, 1, 2].slice(0, people).map((k) => figure(-30 + k * 44 + (h >> k) % 12, 0.62 + (h >> k + 2) % 4 / 14, fg)).join("");
-    return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${figs}
+    return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>
+    <g transform="translate(6 12) scale(2.1)" fill="none" stroke="${fg}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".75">${P[roleIc(c.roles[0])]}</g>${figure(20 + h % 8, 0.92, fg)}
     <rect width="100" height="100" filter="url(#grit)" opacity=".3" style="mix-blend-mode:multiply"/></svg>`;
   };
   var avatar = (c) => c.photo ? `<img class="av" src="${esc(c.photo)}" alt="">` : `<div class="av">${esc(ini(c.name))}</div>`;
   var who = (c) => `<div class="who">${avatar(c)}<div><b>${esc(c.name)}</b><span>${esc(c.roles.join(", "))}</span>${isOpen(c) ? "" : OFF}</div></div>`;
   var OFF = '<em class="off-lbl">Не ищет работу</em>';
   var LAUREL = '<svg viewBox="-2 0 20 40" aria-hidden="true"><path d="M14 38C6 31 3 21 6 6"/><path d="M5.5 11C2.5 10 .5 7 .5 4c3 1 5 4 5 7ZM4.5 18C1.5 18-.5 15-1 12c3 0 5 3 5.5 6ZM5.5 25c-3 1-5.5-1-6.5-4 3-1 5.5 1 6.5 4ZM8.5 31c-2 2-5.5 1.5-7-.5 2.5-2 5.5-1.5 7 .5ZM6.5 11c2-2.5 5-3 7-2-1 3-4 4-7 2ZM5.5 18c2-2 5-2 7-1-1 3-5 3.5-7 1ZM6.5 25c2-1.5 5-1 7 1-2 2-5 2-7-1Z"/></svg>';
-  var laurel = () => `<span class="laurel">${LAUREL}<span>Проверенный<br>профиль</span>${LAUREL}</span>`;
+  // Знак получает тот, у кого средняя оценка 9 и выше
+  var laurel = (c) => rat(c) >= 9 ? `<span class="laurel">${LAUREL}<span>Высокий<br>рейтинг</span>${LAUREL}</span>` : "";
   var crewCard = (c) => {
     const r = rat(c);
     const f = freeOn(c, add(0));
     const nf = nextFree(c);
     return `<button class="card vf" data-open="${esc(c.id)}" data-cursor>
-  <div class="pc-img">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : shot(c.id)}</div>
+  <div class="pc-img">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : shot(c)}</div>
   <span class="fno">№ ${fno(c.id)}</span>
   <div class="cbody">
     <span class="by">${esc(c.roles.join(" / "))}</span>
     <b class="cname">${esc(c.name)}</b>
-    ${c.reviews.length ? laurel() : ""}
-    <dl class="credits sm"><div><dt>Опыт</dt><dd>${esc(c.exp)} г.</dd></div><div><dt>Ставка</dt><dd>${money(c.rate)}<small>/смена</small></dd></div><div><dt>Город</dt><dd>${esc(c.city)}</dd></div></dl>
+    ${laurel(c)}
+    <dl class="credits sm"><div><dt>Опыт</dt><dd>${years(+c.exp)}</dd></div><div><dt>Ставка</dt><dd>${money(c.rate)}<small>/смена</small></dd></div><div><dt>Город</dt><dd>${esc(c.city)}</dd></div></dl>
     <div class="tags">${c.skills.slice(0, 3).map((s) => `<span class="tag">${esc(s)}</span>`).join("")}</div>
     <div class="cf">${f ? '<span class="pill free">Свободен(а) сегодня</span>' : `<span class="pill busy">Свободен(а) с ${nf ? fd(nf) : "—"}</span>`}
-    ${r ? `<span class="rate"><b>★ ${r}</b> · ${c.reviews.length}</span>` : '<span class="rate">нет отзывов</span>'}</div>
+    ${r ? `<span class="rate"><b>★ ${r}</b>/10 · ${c.reviews.length}</span>` : '<span class="rate">нет отзывов</span>'}</div>
   </div></button>`;
   };
   var PEN_CIRCLE = '<svg class="pen pen-circ" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M28 12C70 2 160 3 188 22c14 12-8 28-60 32C70 58 14 52 8 36 3 22 30 10 74 7"/></svg>';
@@ -1496,26 +1704,68 @@ div.sr{cursor:default}
     }
   };
   var DARK = [["#24221f", "#8a8073", "#5c5247"], ["#1e2230", "#7d8596", "#3d4a6b"], ["#2a1f1d", "#a08d80", "#6b3a34"], ["#22251f", "#8d927f", "#4d5545"]];
-  var scene = (key, w = 220, people = 2) => {
+  // Рисованные кадры: сюжет зависит от типа проекта, детали от его номера
+  var ART = {
+    city: (w, rnd, c) => {
+      let o = `<circle cx="${w * 0.78}" cy="24" r="9" fill="#e9dcc4" opacity=".75" filter="url(#soft)"/>`;
+      for (let x = -4, i = 0; x < w; i++) {
+        const bw = 13 + rnd(i) % 13, bh = 26 + rnd(i + 40) % 34;
+        o += `<rect x="${x}" y="${100 - bh}" width="${bw}" height="${bh}" fill="${c.dark}"/>`;
+        for (let k = 0; k < bw * bh / 55; k++) if (rnd(i * 13 + k) % 3) o += `<rect x="${x + 2 + rnd(i * 7 + k) % (bw - 4)}" y="${100 - bh + 4 + rnd(i * 5 + k * 3) % (bh - 4)}" width="1.500" height="1.900" fill="#e8c48a" opacity="${0.35 + rnd(k + i) % 6 / 10}"/>`;
+        x += bw + 1 + rnd(i + 9) % 3;
+      }
+      return o + `<path d="M0 83h${w}" stroke="${c.glow}" stroke-width="7" opacity=".55" filter="url(#mblur)"/>`;
+    },
+    cup: (w, rnd, c) => {
+      const x = w * 0.62;
+      return `<path d="M${x - 6} -4h34l26 80h-92z" fill="#f1e2c4" opacity=".13" filter="url(#soft)"/><rect y="76" width="${w}" height="24" fill="${c.dark}"/>
+      <ellipse cx="${x + 9}" cy="79" rx="27" ry="4" fill="${c.fg}" opacity=".7"/><path d="M${x - 9} 50h36c0 15-5 27-12 28h-12c-7-1-12-13-12-28z" fill="${c.fg}"/><path d="M${x + 26} 54c12-2 11 14-3 14" fill="none" stroke="${c.fg}" stroke-width="3"/><ellipse cx="${x + 9}" cy="50" rx="18" ry="3" fill="${c.dark}"/>
+      <g fill="none" stroke="#efece6" stroke-width="2.200" stroke-linecap="round" opacity=".4" filter="url(#soft)"><path d="M${x + 3} 44c-6-8 6-12 0-22"/><path d="M${x + 14} 44c-6-9 7-14 1-26"/></g>`;
+    },
+    room: (w, rnd, c) => {
+      const x = w * 0.6;
+      return `<rect y="80" width="${w}" height="20" fill="${c.dark}"/><path d="M${x - 14} 100l12-20h38l24 20z" fill="#ecd3a4" opacity=".22" filter="url(#soft)"/>
+      <rect x="${x}" y="16" width="34" height="46" fill="#ecd3a4" opacity=".72"/><path d="M${x + 17} 16v46M${x} 34h34" stroke="${c.dark}" stroke-width="1.800"/><path d="M${x - 9} 11c4 20 2 40-1 56h11c1-20 1-40-1-56zM${x + 43} 11c-4 20-2 40 1 56h-11c-1-20-1-40 1-56z" fill="${c.fg}" opacity=".35"/>
+      <g transform="translate(${x + 20} 30) scale(.5)" fill="${c.dark}"><circle cx="24" cy="24" r="12"/><path d="M0 104c0-46 6-64 24-64s24 18 24 64z"/></g>`;
+    },
+    block: (w, rnd, c) => {
+      let o = `<rect x="${w * 0.3}" y="6" width="${w * 0.7}" height="94" fill="${c.dark}"/>`;
+      let i = 0;
+      for (let y = 12; y < 92; y += 13) for (let x = w * 0.3 + 5; x < w - 6; x += 12, i++) {
+        const on = rnd(i) % 4 === 0;
+        o += `<rect x="${x}" y="${y}" width="7" height="8" fill="${on ? "#ecc98d" : c.fg}" opacity="${on ? 0.85 : 0.16}"/>`;
+      }
+      return o + `<path d="M${w * 0.14} 100V60" stroke="${c.dark}" stroke-width="2"/><circle cx="${w * 0.14}" cy="56" r="12" fill="${c.dark}"/>`;
+    },
+    hills: (w, rnd, c) => {
+      const line = (y, n, amp, s) => "M0 100V" + y + Array.from({ length: n + 1 }, (_, i) => `L${i * w / n} ${y - (i % 2 ? amp : 0) - rnd(i + s) % 9}`).join("") + `L${w} 100z`;
+      return `<circle cx="${w * 0.66}" cy="34" r="12" fill="#ecc7a0" opacity=".8" filter="url(#soft)"/><path d="${line(66, 7, 20, 3)}" fill="${c.fg}" opacity=".4"/><path d="${line(80, 5, 14, 11)}" fill="${c.glow}" opacity=".75"/><path d="${line(94, 8, 6, 23)}" fill="${c.dark}"/>`;
+    }
+  };
+  var ARTS = Object.keys(ART);
+  var artOf = (type) => ({ "Короткий метр": "room", "Полный метр": "hills", "Клип": "city", "Реклама": "cup", "Контент для бренда": "cup", "Сериал": "block" })[type] || "hills";
+  var scene = (key, w = 220, art = "hills") => {
     const h = hash(key);
     const [bg, fg, glow] = DARK[h % DARK.length];
-    const figs = Array.from({ length: people }, (_, k) => figure(w * 0.46 + k * w * 0.17 + (h >> k) % 14, 0.66 + (h >> k + 3) % 4 / 12, fg)).join("");
-    return `<svg viewBox="0 0 ${w} 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><radialGradient id="g${h}" cx="${30 + h % 40}%" cy="38%" r="62%"><stop offset="0" stop-color="${glow}"/><stop offset="1" stop-color="${bg}"/></radialGradient></defs>
-    <rect width="${w}" height="100" fill="url(#g${h})"/><rect y="${54 + h % 9}" width="${w}" height="1.4" fill="${glow}" opacity=".6" filter="url(#mblur)"/>
-    ${figs}<rect width="${w}" height="100" filter="url(#grit)" opacity=".3" style="mix-blend-mode:overlay"/></svg>`;
+    const rnd = (i) => hash(key + ":" + i * 37) >>> 5;
+    const id = `g${h}${art}`;
+    return `<svg viewBox="0 0 ${w} 100" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs><radialGradient id="${id}" cx="${50 + h % 25}%" cy="38%" r="68%"><stop offset="0" stop-color="${glow}"/><stop offset="1" stop-color="${bg}"/></radialGradient></defs>
+    <rect width="${w}" height="100" fill="url(#${id})"/>${ART[art](w, rnd, { fg, glow, dark: "#191714" })}
+    <rect width="${w}" height="100" filter="url(#grit)" opacity=".3" style="mix-blend-mode:overlay"/></svg>`;
   };
+  var pscene = (p, w) => scene(p.id + p.title, w, artOf(p.type));
   var tt2 = (type) => ({ "Короткий метр": "drama", "Полный метр": "drama", "Клип": "clip", "Реклама": "ad", "Контент для бренда": "ad", "Сериал": "series" })[type] || (/док/i.test(type) ? "doc" : "ad");
   var dates = (p) => `${fd(p.start)}${p.end !== p.start ? " – " + fd(p.end) : ""}`;
   var frame = (p) => {
     const h = hash(p.id);
     const cx = h % 3 + 1, cy = h % 2;
-    const n = p.roles.length;
+    const n = vac(p).length;
     return `<article class="pcard frame vf rv fx-rise" data-cursor data-pid="${esc(p.id)}">
-  <div class="fr-img">${scene(p.id + p.title)}<div class="fr-cut" style="--cx:${cx};--cy:${cy}"><div>${scene(p.id + p.title)}</div></div></div>
+  <div class="fr-img">${pscene(p)}<div class="fr-cut" style="--cx:${cx};--cy:${cy}"><div>${pscene(p)}</div></div></div>
   <div class="fr-top"><span>${esc(p.type)} · ${dates(p)}</span><span>К-${fno(p.id)}</span></div>
-  <div class="fr-main"><span class="by">${esc(p.producer)}</span><h3 class="tt tt-${tt2(p.type)}">${esc(p.title)}</h3><p class="fr-desc">${esc(p.desc)}</p></div>
-  <ul class="fr-vac">${p.roles.map((r) => `<li><b>${esc(r.role)}</b><span>${money(r.pay)} · ${nshift(r.shifts)}</span></li>`).join("")}</ul>
+  <div class="fr-main"><span class="by">${esc(prodOf(p))}</span><h3 class="tt tt-${tt2(p.type)}">${esc(p.title)}</h3><p class="fr-desc">${esc(p.desc)}</p></div>
+  <ul class="fr-vac">${vac(p).slice(0, 4).map((r) => `<li><b>${esc(r.role)}</b><span>${money(r.pay)} · ${nshift(r.shifts)}</span></li>`).join("")}</ul>
   <dl class="credits"><div><dt>Город</dt><dd>${esc(p.city)}</dd></div><div><dt>Адрес</dt><dd>${esc(p.addr)}</dd></div><div><dt>Даты</dt><dd>${dates(p)}</dd></div><div><dt>Вакансий</dt><dd>${n}</dd></div></dl>
   <a class="btn pillbtn" href="#castings">Смотреть вакансии${ic("arrow")}</a>
 </article>`;
@@ -1529,6 +1779,69 @@ div.sr{cursor:default}
     if (v === "prod") return location.hash === "#cabinet" ? esc(c.tg) : '<span class="tg-lock">Виден только продюсерам</span>';
     return S.mine.some((p) => p.roles.some((r) => r.apps.some((a) => a.id === c.id))) ? esc(c.tg) : '<span class="tg-lock">Контакт откроется после отклика</span>';
   };
+  var revItem = (v) => `<figure class="rev">${stars(score(v))}<figcaption>${esc(v.by)} · ${score(v).toFixed(1)}/10${v.mine ? " · ваш отзыв" : ""}</figcaption>
+    ${txtOf(v) ? `<blockquote>«${esc(txtOf(v))}»</blockquote>` : ""}${v.k ? `<p class="rev-k">${CRIT.map(([k, n]) => `${n} ${v.k[k]}`).join(" · ")}</p>` : ""}</figure>`;
+  // Сводка: средняя оценка крупно и полоски по каждому критерию
+  var revBlock = (c) => {
+    const r = rat(c), n = c.reviews.length;
+    if (!r) return '<p class="note">Отзывов пока нет.</p>';
+    return `<div class="rsum"><div class="rs-n"><b>${r}</b><span>из 10<br>${n} ${pl(n, "отзыв", "отзыва", "отзывов")}</span></div>
+    <div class="rs-k">${CRIT.map(([k, t]) => [t, ratBy(c, k)]).filter((x) => x[1]).map(([t, v]) => `<div><span>${t}</span><i style="--p:${v * 10}%"></i><b>${v.toFixed(1)}</b></div>`).join("")}</div></div>
+    <div class="press">${c.reviews.map(revItem).join("")}</div>`;
+  };
+  var myRev = (c) => c.reviews.find((v) => v.mine);
+  // Форма отзыва. by: как подписать (название проекта, если отзыв из кабинета)
+  var reviewForm = (id, by, back) => {
+    const c = byId(id);
+    const old = myRev(c);
+    const me = S.me && byId(S.me);
+    openM(`<h2>${old ? "Изменить отзыв" : "Отзыв"}: ${esc(c.name)}</h2><p class="note">Оценка от 1 до 10. Отзыв увидят все, кто откроет профиль.</p>
+    <form id="rvForm" class="rvf" novalidate data-id="${esc(id)}" data-back="${back ? 1 : ""}">
+    ${CRIT.map(([k, t]) => `<fieldset class="sc10"><legend>${t}</legend><div>${Array.from({ length: 10 }, (_, i) => `<label><input type="radio" name="rv-${k}" value="${i + 1}" ${old?.k?.[k] === i + 1 ? "checked" : ""}><span>${i + 1}</span></label>`).join("")}</div></fieldset>`).join("")}
+    <label class="f"><span class="req">Ваше имя или проект</span><input id="rvBy" maxlength="60" value="${esc(old ? old.by : by || me?.name || S.prod.name)}"></label>
+    <label class="f"><span>Комментарий, если хотите</span><textarea id="rvT" maxlength="600" placeholder="Пришёл вовремя? Как работал?">${esc(old ? txtOf(old) : "")}</textarea></label>
+    <span class="err" id="rvErr" role="alert"></span>
+    <div class="acts"><button class="btn red" type="submit">${old ? "Сохранить отзыв" : "Опубликовать отзыв"}</button>${old ? '<button class="btn ghost" type="button" data-rvdel>Удалить отзыв</button>' : ""}</div></form>`);
+  };
+  var afterReview = (f, msg) => {
+    const { id, back } = f.dataset;
+    save();
+    closeM();
+    render();
+    if (back) {
+      profile(id);
+      $("#pRev").scrollIntoView({ block: "start" });
+    }
+    toast(msg);
+  };
+  $("#mod").addEventListener("submit", (e) => {
+    if (e.target.id !== "rvForm") return;
+    e.preventDefault();
+    const k = {};
+    CRIT.forEach(([c2]) => k[c2] = +(document.querySelector(`input[name="rv-${c2}"]:checked`)?.value || 0));
+    const by = $("#rvBy").value.trim();
+    const miss = CRIT.filter(([c2]) => !k[c2]).map(([, t]) => t.toLowerCase());
+    if (!by) miss.push("ваше имя");
+    if (miss.length) {
+      $("#rvErr").textContent = "Заполните: " + miss.join(", ");
+      return;
+    }
+    const c = byId(e.target.dataset.id);
+    const v = { by, k, t: $("#rvT").value.trim(), mine: true };
+    const i = c.reviews.indexOf(myRev(c));
+    if (i >= 0) c.reviews[i] = v;
+    else c.reviews.unshift(v);
+    afterReview(e.target, "Отзыв опубликован в профиле");
+  });
+  $("#mod").addEventListener("click", (e) => {
+    const w = e.target.closest("[data-write]");
+    if (w) reviewForm(w.dataset.write, "", true);
+    if (e.target.closest("[data-rvdel]")) {
+      const f = $("#rvForm"), c = byId(f.dataset.id);
+      c.reviews = c.reviews.filter((v) => !v.mine);
+      afterReview(f, "Отзыв удалён");
+    }
+  });
   var profile = (id) => {
     const c = byId(id);
     if (!c) return;
@@ -1537,13 +1850,16 @@ div.sr{cursor:default}
     const mine = curProject();
     const ri = mine ? mine.roles.findIndex((rl) => fitsRole(c, rl) && !rl.apps.some((a) => a.id === c.id)) : -1;
     const pf = c.link ? `<a class="btn red" href="${esc(/^https?:\/\//.test(c.link) ? c.link : "https://" + c.link)}" target="_blank" rel="noopener">${ic("play")}Открыть портфолио</a>` : `<button class="btn red" data-sample-pf>${ic("play")}Открыть портфолио</button>`;
-    openM(`<div class="pp-hero"><div class="pc-img pp-img">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : shot(c.id)}</div>
-    <div class="pp-cap"><div class="ph-roles">${esc(c.roles.join(" / "))}</div><div class="ph-name">${esc(c.name)}</div>${c.reviews.length ? laurel() : ""}${isOpen(c) ? "" : OFF}</div></div>
-  <dl class="credits pp-cred"><div><dt>Опыт</dt><dd>${esc(c.exp)} г.</dd></div><div><dt>Ставка</dt><dd>${money(c.rate)}<small> / смена</small></dd></div><div><dt>Город</dt><dd>${esc(c.city)}</dd></div>
-    <div><dt>Telegram</dt><dd>${tgShown(c)}</dd></div><div><dt>Рейтинг</dt><dd class="${r ? "star" : ""}">${r ? "★ " + r + " · отзывов: " + c.reviews.length : "—"}</dd></div></dl>
-  <div class="acts">${pf}${ri >= 0 ? `<button class="btn ghost" data-inv="${esc(c.id)}|${ri}">${ic("plus")}Пригласить в «${esc(mine.title)}»</button>` : ""}</div>
+    const wr = c.id === S.me ? "" : `<button class="btn ghost" data-write="${esc(c.id)}">★ ${myRev(c) ? "Изменить мой отзыв" : "Оставить отзыв"}</button>`;
+    const gives = S.rent.filter((g) => g.cid === c.id && g.kind === "give");
+    openM(`<div class="pp-hero"><div class="pc-img pp-img">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : shot(c)}</div>
+    <div class="pp-cap"><div class="ph-roles">${esc(c.roles.join(" / "))}</div><div class="ph-name">${esc(c.name)}</div>${laurel(c)}${isOpen(c) ? "" : OFF}</div></div>
+  <dl class="credits pp-cred"><div><dt>Опыт</dt><dd>${years(+c.exp)}</dd></div><div><dt>Ставка</dt><dd>${money(c.rate)}<small> / смена</small></dd></div><div><dt>Город</dt><dd>${esc(c.city)}</dd></div>
+    <div><dt>Telegram</dt><dd>${tgShown(c)}</dd></div><div><dt>Рейтинг</dt><dd class="${r ? "star" : ""}">${r ? "★ " + r + " из 10 · отзывов: " + c.reviews.length : "пока нет отзывов"}</dd></div></dl>
+  <div class="acts">${pf}${ri >= 0 ? `<button class="btn ghost" data-inv="${esc(c.id)}|${ri}">${ic("plus")}Пригласить в «${esc(mine.title)}»</button>` : ""}${wr}</div>
   <h3>Навыки</h3><div class="tags">${c.skills.map((s) => `<span class="tag">${esc(s)}</span>`).join("")}</div>
   ${c.gear ? `<h3>Техника</h3><p>${esc(c.gear)}</p>` : ""}
+  ${gives.length ? `<h3>Сдаёт в аренду</h3><div class="flist">${gives.map((g) => `<a class="fi" href="#rent"><span class="ln fn">${ic(CAT_IC[g.cat])}${esc(g.title)}</span><span class="pay">${money(g.price)}<small>/сутки</small></span></a>`).join("")}</div>` : ""}
   ${c.actor ? `<h3>Актёрские данные</h3><p>${c.actor.sex === "ж" ? "Женщина" : "Мужчина"}, игровой возраст ${esc(c.actor.amin)}–${esc(c.actor.amax)}, рост ${esc(c.actor.h)} см. ${esc(c.actor.look)}</p>` : ""}
   ${c.files.length ? `<h3>Файлы портфолио</h3><div class="flist">${c.files.map((f) => `<div class="fi"><span class="ln fn">${ic("file")}${esc(f.n)}</span><span class="note" style="padding-right:8px">${esc(f.s)}</span></div>`).join("")}</div>` : ""}
   <h3>Опыт работы</h3><div class="hist">${c.hist.map((h) => `<div class="hi"><span class="dt">${esc(fm(h.w))}</span><span><b>${esc(h.p)}</b> — ${esc(h.r)}, ${esc(h.where)}</span></div>`).join("")}</div>
@@ -1557,8 +1873,7 @@ div.sr{cursor:default}
       return `<span class="${fr ? "fr" : "bz"}" title="${fr ? "свободен" : "занят"}"><small>${WD[dt.getDay()]}</small>${dt.getDate()}</span>`;
     }).join("")}</div>
   <div class="legend"><span><i class="fr"></i>свободен</span><span><i class="bz"></i>занят</span></div>
-  <h3>Отзывы (${c.reviews.length})</h3>
-  ${c.reviews.length ? `<div class="press">${c.reviews.map((v) => `<figure class="rev"><span class="stars" aria-label="Оценка ${v.s} из 5">${stars(v.s)}</span><figcaption>${esc(v.by)}</figcaption><blockquote>«${esc(v.t)}»</blockquote></figure>`).join("")}</div>` : '<p class="note">Отзывов пока нет.</p>'}`, "dark");
+  <h3 id="pRev">Отзывы (${c.reviews.length})</h3>${revBlock(c)}<div class="acts" style="margin-top:20px">${wr}</div>`, "dark");
   };
   document.addEventListener("click", (e) => {
     const o = e.target.closest("[data-open]");
@@ -1692,7 +2007,7 @@ div.sr{cursor:default}
     const key = "cab:" + p.id + ":" + done + ":" + p.roles.length;
     if (key !== curId) {
       curId = key;
-      $("#tkTh").innerHTML = scene(p.id + p.title, 100, 1);
+      $("#tkTh").innerHTML = pscene(p, 100);
       $("#tkLabel").textContent = "Вызывной лист № " + fno(p.id);
       $("#tkTitle").textContent = p.title;
       $("#tkCells").innerHTML = `<span>${esc(p.type)}</span><span>${dates(p)}</span><span>Закрыто ${done}/${p.roles.length}</span>`;
@@ -1720,16 +2035,16 @@ div.sr{cursor:default}
       curId = null;
       return;
     }
-    const p = S.open.find((x) => x.id === best.dataset.pid);
+    const p = pub().find((x) => x.id === best.dataset.pid);
     if (!p) {
       show(false);
       return;
     }
     if (p.id !== curId) {
       curId = p.id;
-      $("#tkTh").innerHTML = scene(p.id + p.title, 100, 1);
+      $("#tkTh").innerHTML = pscene(p, 100);
       $("#tkTitle").textContent = p.title;
-      $("#tkCells").innerHTML = `<span>${esc(p.type)}</span><span>${dates(p)}</span><span>Вакансий ${p.roles.length}</span>`;
+      $("#tkCells").innerHTML = `<span>${esc(p.type)}</span><span>${dates(p)}</span><span>Вакансий ${vac(p).length}</span>`;
     }
     show(true);
   };
@@ -1746,8 +2061,8 @@ div.sr{cursor:default}
     ticketClose();
     if (was) return;
     drop.dataset.mode = mode;
-    drop.innerHTML = mode === "proj" && view() === "cabinet" ? `<p class="tk-dh">Мои проекты</p>` + S.mine.map((p) => `<button type="button" data-cab="${esc(p.id)}" class="${p.id === S.cur ? "on" : ""}"><b>${esc(p.title)}</b><span>${esc(p.type)} · ${dates(p)}</span></button>`).join("") : mode === "proj" ? `<p class="tk-dh">Перейти к проекту</p>` + S.open.filter((p) => frameOf(p.id)).map((p) => `<button type="button" data-go="${esc(p.id)}" class="${p.id === curId ? "on" : ""}"><b>${esc(p.title)}</b><span>${esc(p.type)} · ${dates(p)}</span></button>`).join("") : `<p class="tk-dh">Разделы</p>
-       <a href="#specialists">Специалисты <sup>${visible().length}</sup></a><a href="#castings">Открытые проекты <sup>${S.open.length}</sup></a>
+    drop.innerHTML = mode === "proj" && view() === "cabinet" ? `<p class="tk-dh">Мои проекты</p>` + S.mine.map((p) => `<button type="button" data-cab="${esc(p.id)}" class="${p.id === S.cur ? "on" : ""}"><b>${esc(p.title)}</b><span>${esc(p.type)} · ${dates(p)}</span></button>`).join("") : mode === "proj" ? `<p class="tk-dh">Перейти к проекту</p>` + pub().filter((p) => frameOf(p.id)).map((p) => `<button type="button" data-go="${esc(p.id)}" class="${p.id === curId ? "on" : ""}"><b>${esc(p.title)}</b><span>${esc(p.type)} · ${dates(p)}</span></button>`).join("") : `<p class="tk-dh">Разделы</p>
+       <a href="#specialists">Специалисты <sup>${visible().length}</sup></a><a href="#castings">Открытые проекты <sup>${pub().length}</sup></a><a href="#rent">Аренда техники</a>
        <a href="#cabinet">Кабинет продюсера</a><a href="#join">Мой профиль</a><a href="#settings">Настройки</a><a href="#urgent" class="hot">Срочный поиск</a>`;
     drop.hidden = false;
     btn.setAttribute("aria-expanded", "true");
@@ -1790,31 +2105,29 @@ div.sr{cursor:default}
 
   // js/pages/home.js
   var renderHome = () => {
-    $("#roleChips").innerHTML = ROLES.map((r) => `<button type="button" data-role="${esc(r)}">${esc(r)}</button>`).join("");
+    $("#roleChips").innerHTML = ROLES.map((r) => `<button type="button" data-role="${esc(r)}">${ic(roleIc(r))}${esc(r)}</button>`).join("");
     $("#stCrew").textContent = visible().length;
-    $("#stProj").textContent = S.open.length;
+    const PB = pub();
+    $("#stProj").textContent = PB.length;
     $("#stFree").textContent = visible().filter((c) => freeOn(c, add(0))).length;
-    $("#stRoles").textContent = S.open.reduce((n, p) => n + p.roles.length, 0);
+    $("#stRoles").textContent = PB.reduce((n, p) => n + vac(p).length, 0);
     $("#stDate").textContent = "Съёмочный день · " + pd(add(0)).toLocaleDateString("ru-RU");
     $("#hReel").innerHTML = reel();
-    const N = S.open.length, M = S.open.reduce((n, p) => n + p.roles.length, 0);
-    $("#hNews").innerHTML = N ? `<span class="rec"></span><span><b>Сейчас ${N} ${pl(N, "проект ищет", "проекта ищут", "проектов ищут")} людей</b> · ${M} ${pl(M, "вакансия", "вакансии", "вакансий")}</span>` : `<span class="rec"></span><span>Пока нет открытых проектов — разместите первый</span>`;
-    $("#hProj").innerHTML = S.open.map(frame).join("");
+    const N = PB.length, M = PB.reduce((n, p) => n + vac(p).length, 0);
+    $("#hNews").innerHTML = N ? `<span class="rec"></span><span><b>Сейчас ${N} ${pl(N, "проект ищет", "проекта ищут", "проектов ищут")} людей</b> · ${M} ${pl(M, "вакансия", "вакансии", "вакансий")}</span>` : `<span class="rec"></span><span>Пока нет открытых проектов, разместите первый</span>`;
+    $("#hProj").innerHTML = PB.slice(0, 3).map(frame).join("");
+    $("#hRent").innerHTML = S.rent.filter((g) => g.kind === "give").slice(0, 4).map(gearCard).join("");
     const wk = visible().filter((c) => range(add(0), add(6)).some((d) => freeOn(c, d))).slice(0, 4);
     $("#hFree").innerHTML = wk.map(crewCard).join("");
     circleFree("#hFree");
-    const all = S.crew.flatMap((c) => c.reviews.map((v) => ({ ...v, c }))).filter((v) => v.s === 5).sort((a, b) => a.t.length - b.t.length);
+    const all = S.crew.flatMap((c) => c.reviews.map((v) => ({ ...v, c }))).filter((v) => !v.mine && txtOf(v) && score(v) >= 9).sort((a, b) => a.t.length - b.t.length);
     const q = all[0];
     $("#hQuote").innerHTML = q ? `<div class="wrap"><span class="qmark" aria-hidden="true">“</span><div>
     <blockquote>${esc(q.t)}</blockquote>
-    <cite><span class="stars">${stars(q.s)}</span><span>${esc(q.by)} — о работе ${esc(q.c.name)}, ${esc(q.c.roles[0])}</span></cite></div></div>` : "";
+    <cite>${stars(score(q))}<span>${esc(q.by)} — о работе ${esc(q.c.name)}, ${esc(q.c.roles[0])}</span></cite></div></div>` : "";
     $("#hQuote").hidden = !q;
     reveal();
     ticketScan();
-  };
-  var pl = (n, one, few, many) => {
-    const a = n % 10, b = n % 100;
-    return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
   };
   var REEL = [
     [9, 2, 5, 2, "pc", "6px 4px 0 6px", 6],
@@ -1833,15 +2146,16 @@ div.sr{cursor:default}
     [11, 2, 4, 3, "p", "8px 10px 0 0", -8]
   ];
   var reel = () => {
+    const PB = pub();
     let k = 0;
     return REEL.map(([x, w, y, h, kind, m, dy], i) => {
       const st = `--x:${x};--w:${w};--y:${y};--h:${h};--m:${m};--dy:${dy}px;--i:${i}`;
       if (kind === "blue" || kind === "lines") return `<div class="rc ${kind}" style="${st}"><div class="ri"></div></div>`;
-      const p = kind !== "s" && S.open.length ? S.open[k++ % S.open.length] : null;
-      if (!p) return `<div class="rc" style="${st}"><div class="ri">${scene("reel" + i, 160, 1 + i % 3)}</div></div>`;
-      const n = p.roles.length;
+      const p = kind !== "s" && PB.length ? PB[k++ % PB.length] : null;
+      if (!p) return `<div class="rc" style="${st}"><div class="ri">${scene("reel" + i, 160, ARTS[i % ARTS.length])}</div></div>`;
+      const n = vac(p).length;
       const pen = kind === "pc" ? `<svg class="pen pen-circ" viewBox="0 0 200 60" preserveAspectRatio="none"><path pathLength="1" d="M28 12C70 2 160 3 188 22c14 12-8 28-60 32C70 58 14 52 8 36 3 22 30 10 74 7"/></svg><em class="pen-lbl">${n} ${pl(n, "вакансия", "вакансии", "вакансий")}!</em>` : "";
-      return `<div class="rc${pen ? " rv" : ""}" style="${st}" data-pid="${esc(p.id)}" data-cursor title="${esc(p.title)}"><div class="ri">${scene(p.id + p.title, 160, 2)}<small>К-${fno(p.id)}</small></div>${pen}</div>`;
+      return `<div class="rc${pen ? " rv" : ""}" style="${st}" data-pid="${esc(p.id)}" data-cursor title="${esc(p.title)}"><div class="ri">${pscene(p, 160)}<small>К-${fno(p.id)}</small></div>${pen}</div>`;
     }).join("");
   };
   $("#hReel").addEventListener("click", (e) => {
@@ -1903,20 +2217,20 @@ div.sr{cursor:default}
   <svg class="pen pen-arrow" viewBox="0 0 120 50" preserveAspectRatio="none"><path pathLength="1" d="M4 10c22 2 44 10 62 22 12 8 26 10 46 6M100 28l12 10-14 6"/></svg></span>`;
   var cframe = (p, role) => {
     const h = fno(p.id);
-    const sc = scene(p.id + p.title);
+    const sc = pscene(p);
     const hs = Number(h);
     const cx = hs % 3 + 1, cy = hs % 2;
     return `<article class="frame cframe rv fx-rise" data-pid="${esc(p.id)}" id="pj-${esc(p.id)}">
   <div class="cf-hero">
     <div class="fr-img">${sc}<div class="fr-cut" style="--cx:${cx};--cy:${cy}"><div>${sc}</div></div></div>
     <div class="fr-top"><span>${esc(p.type)} · ${dates(p)}${liked(p) ? ' · <b class="liked">★ вам интересно</b>' : ""}</span><span>К-${h}</span></div>
-    <div class="fr-main"><p class="by">${esc(p.producer)}</p><h3 class="ptitle tt tt-${tt2(p.type)}">${esc(p.title)}</h3><p class="cf-desc">${esc(p.desc)}</p></div>
-    <dl class="credits"><div><dt>Город</dt><dd>${esc(p.city)}</dd></div><div><dt>Адрес</dt><dd>${esc(p.addr)}</dd></div><div><dt>Даты</dt><dd>${dates(p)}</dd></div><div><dt>Вакансий</dt><dd>${p.roles.length}</dd></div></dl>
+    <div class="fr-main"><p class="by">${esc(prodOf(p))}</p><h3 class="ptitle tt tt-${tt2(p.type)}">${esc(p.title)}</h3><p class="cf-desc">${esc(p.desc)}</p></div>
+    <dl class="credits"><div><dt>Город</dt><dd>${esc(p.city)}</dd></div><div><dt>Адрес</dt><dd>${esc(p.addr)}</dd></div><div><dt>Даты</dt><dd>${dates(p)}</dd></div><div><dt>Вакансий</dt><dd>${vac(p).length}</dd></div></dl>
   </div>
-  <div class="cf-roles"><p class="cf-rh">Вакансии</p>` + p.roles.map((r, i) => ({ r, i })).filter((x) => !role || x.r.role === role).map(({ r, i }) => {
+  <div class="cf-roles"><p class="cf-rh">Вакансии</p>` + p.roles.map((r, i) => ({ r, i })).filter((x) => roleOpen(x.r) && (!role || x.r.role === role)).map(({ r, i }) => {
       const key = p.id + "|" + i;
       const done = S.applied.includes(key);
-      return `<div class="rl"><div>${roleLine(r)}</div>${done ? '<span class="st ok">Вы откликнулись</span>' : `<button class="btn red sm" data-apply="${esc(key)}">Откликнуться</button>`}</div>`;
+      return `<div class="rl"><div>${roleLine(r)}</div>${isMine(p) ? `<button class="btn ghost sm" data-mycab="${esc(p.id)}">Ваш проект: отклики</button>` : done ? '<span class="st ok">Вы откликнулись</span>' : `<button class="btn red sm" data-apply="${esc(key)}">Откликнуться</button>`}</div>`;
     }).join("") + `</div></article>`;
   };
   var liked = (p) => {
@@ -1926,10 +2240,10 @@ div.sr{cursor:default}
   };
   var renderCast = () => {
     const role = $("#cRole").value;
-    const list = S.open.filter((p) => !role || p.roles.some((r) => r.role === role)).map((p, i) => ({ p, i, k: liked(p) ? 0 : 1 })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.p);
+    const list = pub().filter((p) => !role || vac(p).some((r) => r.role === role)).map((p, i) => ({ p, i, k: liked(p) ? 0 : 1 })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.p);
     $("#castList").innerHTML = list.length ? list.map((p) => cframe(p, role)).join("") : '<div class="empty">Пока нет проектов с такой вакансией.</div>';
     $("#castThumbs").innerHTML = list.map((p, i) => `<button type="button" class="thumb vf" data-thumb="${esc(p.id)}" aria-label="Перейти к проекту ${esc(p.title)}">
-    <span class="th-img">${scene(p.id + p.title, 160, 1)}</span><span class="th-t">${String(i + 1).padStart(2, "0")} · ${esc(p.title)}</span></button>`).join("");
+    <span class="th-img">${pscene(p, 160)}</span><span class="th-t">${String(i + 1).padStart(2, "0")} · ${esc(p.title)}</span></button>`).join("");
     $("#castThumbs").hidden = !list.length;
     $("#castList [data-apply]")?.insertAdjacentHTML("beforeend", PEN_ARROW);
     reveal();
@@ -1942,6 +2256,14 @@ div.sr{cursor:default}
     $(`#castList .frame[data-pid="${t.dataset.thumb}"]`)?.scrollIntoView({ behavior: MOTION ? "smooth" : "auto", block: "start" });
   });
   $("#castList").addEventListener("click", (e) => {
+    const my = e.target.closest("[data-mycab]");
+    if (my) {
+      S.cur = my.dataset.mycab;
+      save();
+      renderCab();
+      location.hash = "cabinet";
+      return;
+    }
     const b = e.target.closest("[data-apply]");
     if (!b) return;
     if (!S.me) {
@@ -1991,7 +2313,7 @@ div.sr{cursor:default}
     }
     const done = p.roles.filter((r) => r.apps.some((a) => a.st === "ok")).length;
     const pct = p.roles.length ? done / p.roles.length : 0;
-    $("#pbody").innerHTML = `<div class="sheet frame"><div class="fr-img">${scene(p.id + p.title)}</div><div class="clapband"></div><div class="sh-head"><div>
+    $("#pbody").innerHTML = `<div class="sheet frame"><div class="fr-img">${pscene(p)}</div><div class="clapband"></div><div class="sh-head"><div>
     <span class="eyebrow"><span class="rec"></span>Вызывной лист № ${fno(p.id)} · ${esc(p.type)} · ${fd(p.start)} – ${fd(p.end)}</span>
     ${S.prod.name ? `<p class="by">${esc(S.prod.name)}</p>` : ""}<h2 class="tt tt-${tt2(p.type)}">${esc(p.title)}</h2>
     <p class="ln">${ic("pin")}<span>Адрес: ${esc(p.city)}, ${esc(p.addr)}</span></p><p class="desc">${esc(p.desc)}</p></div>
@@ -2004,9 +2326,9 @@ div.sr{cursor:default}
       const c = byId(a.id);
       if (!c) return "";
       return `<div class="app"><div data-open="${esc(c.id)}" style="cursor:pointer">${who(c)}</div><span class="st ${a.st}">${a.st === "no" && a.polite ? "Вежливый отказ" : STL[a.st]}</span><div class="bs">
-      ${a.st !== "ok" ? `<button class="btn ghost sm" data-st="${i}|${esc(c.id)}|short">В шорт-лист</button><button class="btn sm" data-st="${i}|${esc(c.id)}|ok">Утвердить</button><button class="btn ghost sm" data-st="${i}|${esc(c.id)}|no">Отказать</button>` : `<button class="btn ghost sm" data-rev="${esc(c.id)}">★ Оставить отзыв</button>`}
+      ${a.st !== "ok" ? `<button class="btn ghost sm" data-st="${i}|${esc(c.id)}|short">В шорт-лист</button><button class="btn sm" data-st="${i}|${esc(c.id)}|ok">Утвердить</button><button class="btn ghost sm" data-st="${i}|${esc(c.id)}|no">Отказать</button>` : `<button class="btn ghost sm" data-rev="${esc(c.id)}">★ ${myRev(c) ? "Изменить отзыв" : "Оставить отзыв"}</button>`}
       </div></div>`;
-    }).join("") : '<div class="app"><span class="note">Откликов пока нет. Разошлите ссылку в чаты или подберите людей из базы.</span></div>') + "</div>").join("");
+    }).join("") : '<div class="app"><span class="note">Откликов пока нет. Разошлите ссылку в чаты или подберите людей из базы.</span></div>') + "</div>").join("") + `<div class="acts cab-end"><span class="note">${pub().includes(p) ? "Проект виден всем в «Открытых проектах»" : "Проект скрыт из «Открытых проектов»: все вакансии закрыты или съёмки прошли"}</span><button class="btn ghost sm danger" data-pdelete>Удалить проект</button></div>`;
     ticketScan();
   };
   $("#ptabs").addEventListener("click", (e) => {
@@ -2054,13 +2376,14 @@ div.sr{cursor:default}
       return;
     }
     const rv = e.target.closest("[data-rev]");
-    if (rv) {
-      const c = byId(rv.dataset.rev);
-      openM(`<h2>Отзыв: ${esc(c.name)}</h2><form id="rvForm" style="display:grid;gap:12px;margin-top:14px">
-    <label class="f">Оценка<select id="rvS"><option value="5">5 — отлично</option><option value="4">4 — хорошо</option><option value="3">3 — нормально</option><option value="2">2 — плохо</option><option value="1">1 — очень плохо</option></select></label>
-    <label class="f">Комментарий<textarea id="rvT" placeholder="Пришёл вовремя? Как работал?"></textarea></label>
-    <input type="hidden" id="rvId" value="${esc(c.id)}"><button class="btn red" type="submit">Опубликовать отзыв</button></form>`);
-    }
+    if (rv) reviewForm(rv.dataset.rev, p.title);
+    if (e.target.closest("[data-pdelete]")) confirmM("Удалить проект?", `«${p.title}», все вакансии и отклики исчезнут. Это нельзя отменить.`, "Да, удалить", () => {
+      S.mine = S.mine.filter((x) => x !== p);
+      S.cur = S.mine[0]?.id || null;
+      save();
+      render();
+      toast("Проект удалён");
+    });
   });
   $("#mod").addEventListener("click", (e) => {
     const b = e.target.closest("[data-addinv]");
@@ -2073,25 +2396,13 @@ div.sr{cursor:default}
     toast(`${byId(id).name} получил(а) приглашение`);
     render();
   });
-  $("#mod").addEventListener("submit", (e) => {
-    if (e.target.id !== "rvForm") return;
-    e.preventDefault();
-    const p = curProject();
-    const c = byId($("#rvId").value);
-    c.reviews.unshift({ by: p ? p.title : "Продюсер", s: +$("#rvS").value, t: $("#rvT").value.trim() || "Без комментария" });
-    save();
-    closeM();
-    toast("Отзыв опубликован в профиле");
-    render();
-  });
-
   // js/pages/new-project.js
   var pRows = [];
   var newPRow = () => ({ role: ROLES[0], shifts: 1, pay: 3e4, skills: "", sex: "", amin: "", amax: "", look: "" });
   var renderPRows = () => {
     $("#pRoleRows").innerHTML = pRows.map((r, i) => `<div class="rowbox" data-i="${i}">
   ${pRows.length > 1 ? `<button type="button" class="del" data-pdel="${i}" aria-label="Удалить вакансию">×</button>` : ""}
-  <label class="f w2"><span class="req">Вакансия</span><select data-k="role">${ROLES.map((x) => `<option ${x === r.role ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
+  <label class="f w2"><span class="req">Вакансия</span><select data-k="role">${roleOpts("", r.role)}</select></label>
   <label class="f"><span class="req">Смен</span><input type="number" min="1" data-k="shifts" value="${esc(r.shifts)}"></label>
   <label class="f"><span class="req">Ставка за смену, ₸</span><input type="number" min="0" step="1000" data-k="pay" value="${esc(r.pay)}"></label>
   <label class="f w4"><span class="req">Нужные навыки</span><input data-k="skills" value="${esc(r.skills)}" placeholder="Например: съёмка с рук, ночная съёмка"></label>
@@ -2126,10 +2437,11 @@ div.sr{cursor:default}
     if (!v("#pAddr")) err.push("точный адрес");
     if (!v("#pStart") || !v("#pEnd")) err.push("даты");
     else if (v("#pEnd") < v("#pStart")) err.push("конец раньше начала");
+    else if (v("#pStart") < add(0)) err.push("дата начала уже прошла");
     if (!v("#pDesc")) err.push("описание");
     pRows.forEach((r, i) => {
-      if (!(+r.shifts > 0) || !String(r.skills).trim()) err.push(`вакансия ${i + 1}: смены и навыки`);
-      if (r.role === ACT && (!r.sex || !+r.amin || !+r.amax || !String(r.look).trim())) err.push(`вакансия ${i + 1}: требования к актёру`);
+      if (!(+r.shifts > 0) || +r.pay < 0 || !String(r.skills).trim()) err.push(`вакансия ${i + 1}: смены и навыки`);
+      if (r.role === ACT && (!r.sex || !+r.amin || !+r.amax || +r.amin > +r.amax || !String(r.look).trim())) err.push(`вакансия ${i + 1}: требования к актёру`);
     });
     if (err.length) {
       $("#pErr").textContent = "Заполните: " + err.join(", ");
@@ -2158,7 +2470,7 @@ div.sr{cursor:default}
     $("#pEnd").value = add(15);
     $("#newp").open = false;
     render();
-    toast("Проект создан. Разошлите ссылки или подберите людей из базы");
+    toast("Проект создан и виден в «Открытых проектах»");
   });
   $("#pStart").value = add(14);
   $("#pEnd").value = add(15);
@@ -2170,13 +2482,105 @@ div.sr{cursor:default}
     const role = $("#uRole").value, city = $("#uCity").value, day = $("#uDate").value || add(1);
     const list = visible().filter((c) => c.roles.includes(role) && c.city === city && freeOn(c, day));
     $("#uNum").textContent = list.length;
-    $("#uTxt").textContent = ` ${list.length === 1 ? "человек свободен" : "человек свободны"} ${fd(day)} · ${role} · ${city}`;
+    $("#uTxt").textContent = ` ${pl(list.length, "человек свободен", "человека свободны", "человек свободны")} ${fd(day)} · ${role} · ${city}`;
     $("#uGrid").innerHTML = list.length ? list.map(crewCard).join("") : '<div class="empty">В базе нет свободных людей на эту дату. Попробуйте соседнюю дату или другой город.</div>';
   };
   ["#uRole", "#uCity", "#uDate"].forEach((s) => $(s).addEventListener("input", renderUrg));
   $("#uForm").addEventListener("submit", (e) => {
     e.preventDefault();
     toast(`Срочный запрос получили бы ${$("#uNum").textContent} чел. (в прототипе уведомления не уходят)`);
+  });
+
+  // js/pages/rent.js: аренда техники, «сдаю» и «ищу»
+  var gWho = (g) => byId(g.cid)?.name || g.who || "Без имени";
+  var gearCard = (g) => {
+    const c = g.cid && byId(g.cid);
+    const h = hash(g.id);
+    const [bg, fg, glow] = DARK[h % DARK.length];
+    const need = g.kind === "need";
+    return `<article class="card gcard">
+    <div class="g-img" style="background:radial-gradient(circle at 60% 40%,${glow},${bg})"><svg viewBox="0 0 24 24" aria-hidden="true" style="color:${fg}">${P[CAT_IC[g.cat]] || P.box}</svg><span class="g-kind ${need ? "need" : ""}">${need ? "Ищут" : "Сдают"}</span></div>
+    <div class="g-body"><span class="by">${esc(g.cat)} · ${esc(g.city)}</span><h3 class="g-t">${esc(g.title)}</h3>
+    ${need && g.from ? `<p class="g-d">Нужно: ${fd(g.from)}${g.to && g.to !== g.from ? " – " + fd(g.to) : ""}</p>` : ""}${g.desc ? `<p class="g-d">${esc(g.desc)}</p>` : ""}
+    <p class="g-p">${need ? "до " : ""}${money(g.price)}<small>/сутки</small></p>
+    <div class="g-w">${c ? `<button type="button" data-open="${esc(c.id)}">${esc(c.name)}${rat(c) ? ` <span>★ ${rat(c)}</span>` : ""}</button>` : `<span>${esc(gWho(g))}</span>`}</div>
+    <div class="acts">${g.mine ? `<button class="btn ghost sm" type="button" data-gedit="${esc(g.id)}">Изменить</button><button class="btn ghost sm" type="button" data-gdel="${esc(g.id)}">Удалить</button>` : g.sample ? `<button class="btn ghost sm" type="button" data-gsample>${ic("send")}Написать</button>` : `<a class="btn ghost sm" target="_blank" rel="noopener" href="https://t.me/${esc(String(g.tg).slice(1))}">${ic("send")}Написать</a>`}</div></div></article>`;
+  };
+  var renderRent = () => {
+    const q = $("#gQ").value.trim().toLowerCase(), k = $("#gKind").value, cat = $("#gCat").value, city = $("#gCity").value;
+    const list = S.rent.filter((g) => (!k || g.kind === k) && (!cat || g.cat === cat) && (!city || g.city === city) && (!q || [g.title, g.desc, g.cat, gWho(g)].join(" ").toLowerCase().includes(q)));
+    $("#gGrid").innerHTML = list.length ? list.map(gearCard).join("") : '<div class="empty">Таких объявлений нет. Разместите своё: напишите, что ищете.</div>';
+  };
+  ["#gQ", "#gKind", "#gCat", "#gCity"].forEach((s) => $(s).addEventListener("input", renderRent));
+  var gearForm = (g) => {
+    const me = S.me && byId(S.me);
+    const d = g || { kind: $("#gKind").value || "give", cat: RCATS[0], title: "", city: me?.city || CITIES[0], price: "", desc: "", who: me?.name || S.prod.name, tg: me?.tg || "", from: "", to: "" };
+    openM(`<h2>${g ? "Изменить объявление" : "Новое объявление"}</h2>
+    <form id="gForm" class="form rvf" novalidate data-id="${esc(g?.id || "")}">
+      <div class="full seg" role="radiogroup" aria-label="Тип объявления"><label><input type="radio" name="gfK" value="give" ${d.kind === "give" ? "checked" : ""}>Сдаю технику</label><label><input type="radio" name="gfK" value="need" ${d.kind === "need" ? "checked" : ""}>Ищу технику</label></div>
+      <label class="f full"><span class="req">Что именно</span><input id="gfT" maxlength="80" value="${esc(d.title)}" placeholder="Например: Sony FX3 с объективом 24-70"></label>
+      <label class="f"><span class="req">Категория</span><select id="gfC">${RCATS.map((x) => `<option ${x === d.cat ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label class="f"><span class="req">Город</span><select id="gfCity">${CITIES.map((x) => `<option ${x === d.city ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+      <label class="f full"><span class="req" id="gfPL"></span><input id="gfP" type="number" min="0" step="1000" value="${esc(d.price)}"></label>
+      <label class="f gf-d"><span>Нужна с</span><input id="gfA" type="date" value="${esc(d.from || "")}"></label>
+      <label class="f gf-d"><span>по</span><input id="gfB" type="date" value="${esc(d.to || "")}"></label>
+      <label class="f full"><span>Описание</span><textarea id="gfD" maxlength="400" placeholder="Комплект, состояние, залог, доставка">${esc(d.desc)}</textarea></label>
+      <label class="f"><span class="req">Ваше имя</span><input id="gfW" maxlength="60" value="${esc(gWho(d) === "Без имени" ? "" : gWho(d))}" ${me ? "readonly" : ""}></label>
+      <label class="f"><span class="req">Telegram</span><input id="gfTg" value="${esc(d.tg)}" placeholder="@username"></label>
+      <p class="note full">Telegram из объявления увидят все.</p>
+      <span class="err full" id="gfErr" role="alert"></span>
+      <div class="acts full"><button class="btn red" type="submit">${g ? "Сохранить" : "Разместить"}</button></div>
+    </form>`);
+    gfKind();
+  };
+  var gfK = () => document.querySelector("input[name=gfK]:checked").value;
+  var gfKind = () => {
+    const need = gfK() === "need";
+    $("#gfPL").textContent = need ? "Бюджет за сутки, ₸" : "Цена за сутки, ₸";
+    $$(".gf-d").forEach((el) => el.classList.toggle("hidden", !need));
+  };
+  $("#mod").addEventListener("change", (e) => {
+    if (e.target.name === "gfK") gfKind();
+  });
+  $("#gAdd").addEventListener("click", () => gearForm());
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-gsample]")) toast("Это пример объявления: написать можно будет настоящим владельцам");
+    const ed = e.target.closest("[data-gedit]");
+    if (ed) gearForm(S.rent.find((g) => g.id === ed.dataset.gedit));
+    const del = e.target.closest("[data-gdel]");
+    if (del) {
+      const g = S.rent.find((x) => x.id === del.dataset.gdel);
+      confirmM("Удалить объявление?", `«${g.title}» исчезнет из аренды.`, "Да, удалить", () => {
+        S.rent = S.rent.filter((x) => x !== g);
+        save();
+        render();
+        toast("Объявление удалено");
+      });
+    }
+  });
+  $("#mod").addEventListener("submit", (e) => {
+    if (e.target.id !== "gForm") return;
+    e.preventDefault();
+    const v = (id) => $(id).value.trim();
+    const kind = gfK(), need = kind === "need";
+    const err = [];
+    if (!v("#gfT")) err.push("что именно");
+    if (!(+v("#gfP") > 0)) err.push(need ? "бюджет" : "цена");
+    if (need && v("#gfA") && v("#gfB") && v("#gfB") < v("#gfA")) err.push("конец раньше начала");
+    if (!v("#gfW")) err.push("имя");
+    if (!/^@[A-Za-z0-9_]{5,32}$/.test(v("#gfTg"))) err.push("Telegram в формате @username");
+    if (err.length) {
+      $("#gfErr").textContent = "Заполните: " + err.join(", ");
+      return;
+    }
+    const d = { kind, cat: v("#gfC"), title: v("#gfT"), price: +v("#gfP"), city: v("#gfCity"), desc: v("#gfD"), who: v("#gfW"), tg: v("#gfTg"), from: need ? v("#gfA") || v("#gfB") : "", to: need ? v("#gfB") || v("#gfA") : "", cid: S.me || null, mine: true };
+    const old = S.rent.find((g) => g.id === e.target.dataset.id);
+    if (old) Object.assign(old, d);
+    else S.rent.unshift({ id: "g" + Date.now(), ...d });
+    save();
+    closeM();
+    render();
+    toast(old ? "Объявление сохранено" : "Объявление размещено");
   });
 
   // js/pages/profile.js
@@ -2328,6 +2732,8 @@ div.sr{cursor:default}
   var picked = (sel) => $$(sel + " input:checked").map((i) => i.value);
   var fillJoin = () => {
     const c = S.me && byId(S.me);
+    $("#jMine").hidden = !c;
+    if (c) $("#jMine").innerHTML = `<div class="fs-h"><h2>Отзывы обо мне</h2><button class="btn ghost sm" type="button" data-open="${esc(c.id)}">Как меня видят другие</button></div>${revBlock(c)}`;
     $("#jOpen").checked = c ? c.open !== false : true;
     openTxt();
     $("#jConsent").checked = !!S.set.consent;
@@ -2384,11 +2790,11 @@ div.sr{cursor:default}
     if (!jPhoto) err.push("фото");
     if (!v("#jName")) err.push("имя");
     if (!roles.length) err.push("профессия");
-    if (v("#jExp") === "") err.push("опыт в годах");
-    if (!v("#jRate")) err.push("ставка");
+    if (v("#jExp") === "" || +v("#jExp") < 0) err.push("опыт в годах");
+    if (!(+v("#jRate") > 0)) err.push("ставка");
     if (!v("#jSkills")) err.push("навыки");
     if (roles.some((r) => GEAR.includes(r)) && !v("#jGear")) err.push("техника");
-    if (roles.includes(ACT) && (!v("#jSex") || !v("#jAmin") || !v("#jAmax") || !v("#jH") || !v("#jLook"))) err.push("актёрские данные");
+    if (roles.includes(ACT) && (!v("#jSex") || !v("#jAmin") || !v("#jAmax") || +v("#jAmin") > +v("#jAmax") || !v("#jH") || !v("#jLook"))) err.push("актёрские данные");
     if (!v("#jLink")) err.push("ссылка на портфолио");
     if (!/^@[A-Za-z0-9_]{5,32}$/.test(v("#jTg"))) err.push("Telegram в формате @username");
     const fr = jFree.filter((r) => r.a && r.b && r.b >= r.a);
@@ -2399,7 +2805,7 @@ div.sr{cursor:default}
     else if (v("#jEdu") === "yes" && !v("#jEduT")) err.push("где учились");
     if (!$("#jConsent").checked) err.push("согласие на обработку персональных данных");
     if (err.length) {
-      $("#jErr").textContent = "Профиль не создан. Заполните: " + err.join(", ");
+      $("#jErr").textContent = "Профиль не сохранён. Заполните: " + err.join(", ");
       return;
     }
     let c = S.me && byId(S.me);
@@ -2465,7 +2871,7 @@ div.sr{cursor:default}
     $("#sQuietBox").hidden = !S.set.notif.quiet;
     const me = S.me && byId(S.me);
     $("#sDel").disabled = !me;
-    $("#sDelTxt").textContent = me ? "профиль, фото и отклики исчезнут из базы" : "профиля пока нет";
+    $("#sDelTxt").textContent = me ? "профиль, фото, отклики и объявления исчезнут из базы" : "профиля пока нет";
   };
   $("#setForm").addEventListener("change", (e) => {
     const el = e.target;
@@ -2488,7 +2894,8 @@ div.sr{cursor:default}
       "настройки": S.set,
       "продакшн": S.prod,
       "мои проекты": S.mine,
-      "мои отклики": S.applied
+      "мои отклики": S.applied,
+      "мои объявления": S.rent.filter((g) => g.mine)
     }, null, 2);
   };
   $("#sDump").addEventListener("click", () => {
@@ -2516,7 +2923,7 @@ div.sr{cursor:default}
     const me = S.me && byId(S.me);
     if (!me) return;
     openM(`<div class="confirm"><h2>Удалить профиль?</h2>
-    <p>Профиль «${esc(me.name)}», фото, файлы и ваши отклики исчезнут из базы KADR. Это нельзя отменить.</p>
+    <p>Профиль «${esc(me.name)}», фото, файлы, объявления о технике и ваши отклики исчезнут из базы KADR. Это нельзя отменить.</p>
     <p class="note">Настройки и проекты в кабинете продюсера останутся.</p>
     <div class="acts"><button class="btn red" type="button" id="sDelYes">Да, удалить навсегда</button><button class="btn ghost" type="button" id="sDelNo">Отмена</button></div></div>`);
     $("#sDelNo").focus();
@@ -2527,6 +2934,7 @@ div.sr{cursor:default}
     S.mine.forEach((p) => p.roles.forEach((r) => {
       r.apps = r.apps.filter((a) => a.id !== id);
     }));
+    S.rent = S.rent.filter((g) => g.cid !== id);
     S.me = null;
     S.applied = [];
     S.set.consent = false;
@@ -2541,16 +2949,18 @@ div.sr{cursor:default}
 
   // js/main.js
   fillIcons();
-  $("#fRole").innerHTML = opts(ROLES, "Все профессии");
-  $("#cRole").innerHTML = opts(ROLES, "Все вакансии");
-  $("#uRole").innerHTML = opts(ROLES);
-  $("#hRole").innerHTML = opts(ROLES, "Любая профессия");
+  $("#fRole").innerHTML = roleOpts("Все профессии");
+  $("#cRole").innerHTML = roleOpts("Все вакансии");
+  $("#uRole").innerHTML = roleOpts("", "Оператор-постановщик");
+  $("#gCat").innerHTML = opts(RCATS, "Все категории");
+  $("#gCity").innerHTML = opts(CITIES, "Все города");
+  $("#hRole").innerHTML = roleOpts("Любая профессия");
   $("#fCity").innerHTML = opts(CITIES, "Все города");
   $("#hCity").innerHTML = opts(CITIES, "Все города");
   ["#uCity", "#pCity", "#jCity", "#prCity"].forEach((s) => $(s).innerHTML = opts(CITIES));
-  $("#jRoles").innerHTML = ROLES.map((r) => `<label><input type="checkbox" value="${esc(r)}">${esc(r)}</label>`).join("");
+  $("#jRoles").innerHTML = ROLE_GROUPS.map(([g, rs]) => `<span class="ck-h">${esc(g)}</span>` + rs.map((r) => `<label><input type="checkbox" value="${esc(r)}">${esc(r)}</label>`).join("")).join("");
   $("#uDate").value = add(1);
-  $("#reset").addEventListener("click", () => {
+  $("#reset").addEventListener("click", () => confirmM("Сбросить всё?", "Ваш профиль, проекты, отзывы, объявления и настройки в этом браузере удалятся, останутся только примеры.", "Да, сбросить", () => {
     resetData();
     resetJoin();
     render();
@@ -2559,18 +2969,19 @@ div.sr{cursor:default}
     setNoAnim(S.set.noAnim);
     theme();
     toast("Демо-данные восстановлены");
-  });
+  }));
   setRender(() => {
     renderHome();
     renderCrew();
     renderCast();
     renderCab();
     renderUrg();
+    renderRent();
     $("#nCrew").textContent = visible().length;
-    $("#nProj").textContent = S.open.length;
+    $("#nProj").textContent = pub().length;
   });
-  var DARK2 = ["home", "specialists", "castings"];
-  var VIEWS = ["home", "specialists", "castings", "cabinet", "urgent", "join", "settings"];
+  var DARK2 = ["home", "specialists", "castings", "rent"];
+  var VIEWS = ["home", "specialists", "castings", "rent", "cabinet", "urgent", "join", "settings"];
   var route = () => {
     closeM();
     if (location.hash === "#crew") history.replaceState(null, "", "#specialists");
