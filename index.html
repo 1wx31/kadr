@@ -911,6 +911,12 @@ body.live .demo,body:not(.live) .only-live{display:none!important}
 .signin{display:none;justify-items:start;gap:14px;margin-bottom:16px}
 body.no-auth .signin{display:grid}
 body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs,body.no-auth #pbody{display:none}
+.pw{display:flex;flex-wrap:wrap;gap:6px 16px;margin:-6px 0 0;padding:0;list-style:none;font-size:13.5px;color:var(--mute)}
+.pw li::before{content:"○";margin-right:6px}
+.pw li.ok{color:var(--ok)}
+.pw li.ok::before{content:"✓"}
+.pw-show{display:inline-flex;align-items:center;gap:9px;justify-self:start;margin-top:-6px;font-size:14px;color:var(--mute);cursor:pointer}
+.pw-show input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--red)}
 .netmsg{padding:12px max(4vw,18px);background:var(--paper2);color:var(--ink);text-align:center;font-size:14.5px}
 .netmsg[hidden]{display:none}
 .st.acc{background:var(--okbg);color:var(--ok)}
@@ -3279,16 +3285,25 @@ body.dk .search label:hover{background:#3b3733}
     }
     fn();
   };
-  var AU_ERR = { "auth/email-already-in-use": "На эту почту уже есть аккаунт. Нажмите «У меня есть аккаунт»", "auth/invalid-credential": "Неверная почта или пароль", "auth/wrong-password": "Неверная почта или пароль", "auth/user-not-found": "Неверная почта или пароль", "auth/invalid-email": "Проверьте почту", "auth/weak-password": "Пароль слишком короткий, нужно минимум 6 символов", "auth/too-many-requests": "Слишком много попыток, подождите немного", "auth/network-request-failed": "Нет связи с сервером", "auth/popup-blocked": "Браузер заблокировал окно Google. Войдите по почте", "auth/operation-not-allowed": "Этот способ входа не включён", "auth/unauthorized-domain": "Адрес сайта не добавлен в настройках Firebase" };
+  var AU_ERR = { "auth/email-already-in-use": "На эту почту уже есть аккаунт. Нажмите «У меня есть аккаунт»", "auth/invalid-credential": "Неверная почта или пароль", "auth/wrong-password": "Неверная почта или пароль", "auth/user-not-found": "Неверная почта или пароль", "auth/invalid-email": "Проверьте почту", "auth/weak-password": "Пароль слишком простой", "auth/password-does-not-meet-requirements": "Пароль слишком простой", "auth/too-many-requests": "Слишком много попыток, подождите немного", "auth/network-request-failed": "Нет связи с сервером", "auth/popup-blocked": "Браузер заблокировал окно Google. Войдите по почте", "auth/operation-not-allowed": "Этот способ входа не включён", "auth/unauthorized-domain": "Адрес сайта не добавлен в настройках Firebase" };
   var auErr = (e) => {
     if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request" && $("#auErr")) $("#auErr").textContent = AU_ERR[e.code] || "Не получилось войти. Попробуйте по почте";
   };
+  // Требования к новому паролю. При входе не проверяются, чтобы старые аккаунты работали
+  var PW = [["минимум 8 символов", (p) => p.length >= 8], ["заглавная буква", (p) => /\p{Lu}/u.test(p)], ["строчная буква", (p) => /\p{Ll}/u.test(p)], ["цифра", (p) => /\d/.test(p)]];
+  var pwMark = () => $$("#auRules li").forEach((li, i) => li.classList.toggle("ok", PW[i][1]($("#auP").value)));
+  $("#mod").addEventListener("input", (e) => {
+    if (e.target.id === "auP") pwMark();
+    if (e.target.id === "auShow") $("#auP").type = e.target.checked ? "text" : "password";
+  });
   var authForm = (mode) => {
     const up = mode === "up";
     openM(`<h2>${up ? "Регистрация" : "Вход"}</h2><form id="auForm" class="rvf" novalidate data-mode="${mode}">
     <button class="btn ghost" type="button" id="auG">Войти через Google</button><p class="note">Если сайт открыт внутри Telegram или Instagram, вход через Google может не сработать. Тогда войдите по почте.</p>
     <label class="f"><span>Почта</span><input id="auE" type="email" autocomplete="email"></label>
     <label class="f"><span>Пароль</span><input id="auP" type="password" autocomplete="${up ? "new-password" : "current-password"}"></label>
+    <label class="pw-show"><input type="checkbox" id="auShow">Показать пароль</label>
+    ${up ? `<ul class="pw" id="auRules" aria-label="Требования к паролю">${PW.map(([t]) => `<li>${t}</li>`).join("")}</ul>` : ""}
     <span class="err" id="auErr" role="alert"></span>
     <div class="acts"><button class="btn red" type="submit">${up ? "Зарегистрироваться" : "Войти"}</button><button class="btn ghost" type="button" data-aumode="${up ? "in" : "up"}">${up ? "У меня есть аккаунт" : "Создать аккаунт"}</button>${up ? "" : '<button class="btn ghost" type="button" id="auReset">Забыли пароль?</button>'}</div></form>`);
   };
@@ -3296,6 +3311,11 @@ body.dk .search label:hover{background:#3b3733}
     if (e.target.id !== "auForm") return;
     e.preventDefault();
     const btn = e.target.querySelector("[type=submit]"), up = e.target.dataset.mode === "up";
+    const miss = up ? PW.filter(([, ok]) => !ok($("#auP").value)).map(([t]) => t) : [];
+    if (miss.length) {
+      $("#auErr").textContent = "Для пароля нужно: " + miss.join(", ");
+      return;
+    }
     btn.disabled = true;
     try {
       const c = await (up ? F.createUserWithEmailAndPassword : F.signInWithEmailAndPassword)(F.auth, $("#auE").value.trim(), $("#auP").value);
