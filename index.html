@@ -7,7 +7,7 @@
 <title>KADR — съёмочная группа и актёры</title>
 <meta name="claude:search" content="Прототип платформы KADR для поиска съёмочной группы и актёров: каталог специалистов с фильтрами, открытые проекты с вакансиями и откликами, кабинет продюсера, срочный поиск и анкета профиля. Тёмный «кинозальный» дизайн: большие кадры проектов, коллаж, билет-виджет и пометки красной ручкой. Похоже на кастинговую площадку или биржу работников кино.">
 
-<meta name="description" content="KADR — платформа для поиска съёмочной группы и актёров: режиссёры, продюсеры, операторы, звукорежиссёры, гримёры, монтажёры и актёры с портфолио, отзывами и свободными датами. Аренда техники напрямую у владельцев. Продюсер публикует проект, собирает отклики и утверждает команду.">
+<meta name="description" content="KADR — платформа для поиска съёмочной группы и актёров: режиссёры, продюсеры, операторы, звукорежиссёры, гримёры, монтажёры и актёры с портфолио, отзывами и свободными датами. Продюсер публикует проект, собирает отклики и утверждает команду.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23a8423c'/%3E%3Ctext x='16' y='25' font-family='Arial Black,Arial' font-weight='900' font-size='24' text-anchor='middle' fill='%231a1a1a'%3EK%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -890,7 +890,8 @@ body .mod:not(.dark) .btn.ghost:hover{border-color:var(--ink)}
 .gcard .btn.ghost{color:var(--paper);border-color:rgba(239,236,230,.3)}
 .gcard .btn.ghost:hover{border-color:var(--paper)}
 a.fi{color:inherit;text-decoration:none}
-@media(max-width:900px){.tabbar{grid-template-columns:repeat(6,1fr)}}
+body:not(.rent) .rent-ui{display:none!important}
+@media(max-width:900px){body.rent .tabbar{grid-template-columns:repeat(6,1fr)}}
 .nav a{white-space:nowrap}
 @media(max-width:900px){.filters label:last-child{grid-column:1/-1}}
 /* На узком ноутбуке пункт «Настройки» прячем: он есть на странице «Мой профиль» */
@@ -988,7 +989,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     <nav class="nav" id="nav" aria-label="Разделы">
       <a href="#specialists" data-v="specialists">Специалисты<sup class="cnt" id="nCrew"></sup></a>
       <a href="#castings" data-v="castings">Открытые проекты<sup class="cnt" id="nProj"></sup></a>
-      <a href="#rent" data-v="rent">Аренда техники</a>
+      <a class="rent-ui" href="#rent" data-v="rent">Аренда техники</a>
       <a href="#cabinet" data-v="cabinet">Кабинет продюсера</a>
       <a href="#join" data-v="join">Мой профиль</a>
       <a href="#settings" data-v="settings">Настройки</a>
@@ -1015,7 +1016,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
 <nav class="tabbar" aria-label="Разделы">
   <a href="#specialists" data-v="specialists"><i data-ic="users"></i>Каталог</a>
   <a href="#castings" data-v="castings"><i data-ic="film"></i>Проекты</a>
-  <a href="#rent" data-v="rent"><i data-ic="cam"></i>Техника</a>
+  <a class="rent-ui" href="#rent" data-v="rent"><i data-ic="cam"></i>Техника</a>
   <a href="#urgent" data-v="urgent" class="hot"><span class="burst sm" aria-hidden="true"></span><i data-ic="bolt"></i>Срочно</a>
   <a href="#cabinet" data-v="cabinet"><i data-ic="clap"></i>Кабинет</a>
   <a href="#join" data-v="join"><i data-ic="user"></i>Профиль</a>
@@ -1038,7 +1039,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
         <p class="h-geo" aria-hidden="true">43°14′N 76°53′E <span>TC <span id="tc">00:00:00:00</span></span></p>
         <a class="h-pill" href="#cabinet" id="hPost"><span class="rec"></span>Разместить проект</a>
         <a class="h-news" href="#castings" id="hNews"></a>
-        <nav class="h-links" aria-label="Быстрые ссылки"><a href="#specialists">Каталог</a><a href="#castings">Проекты</a><a href="#rent">Техника</a><a href="#urgent">Срочно</a></nav>
+        <nav class="h-links" aria-label="Быстрые ссылки"><a href="#specialists">Каталог</a><a href="#castings">Проекты</a><a class="rent-ui" href="#rent">Техника</a><a href="#urgent">Срочно</a></nav>
       </div>
     </div>
     <div class="wrap h-low">
@@ -1081,7 +1082,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     </div>
   </div>
 
-  <div class="wrap">
+  <div class="wrap rent-ui">
     <div class="sec">
       <div class="sec-h"><span class="sn">(03)</span><h2>Техника напрямую</h2><a class="btn ghost sm" href="#rent">Все объявления<i data-ic="arrow"></i></a></div>
       <div class="grid" id="hRent"></div>
@@ -1092,10 +1093,10 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
   <div class="quote" id="hQuote"></div>
 
   <div class="paths-wrap">
-    <div class="wrap"><div class="sec-h"><span class="sn">(04)</span><h2>Для продюсеров и специалистов</h2></div></div>
+    <div class="wrap"><div class="sec-h"><span class="sn">(03)</span><h2>Для продюсеров и специалистов</h2></div></div>
     <div class="paths">
-      <div class="path p1"><span class="tag-sq">Сцена 04 / А</span><h3>Продюсерам и режиссёрам</h3><ul><li>Проект с адресом, описанием и требованиями к каждой вакансии</li><li>Отклики по вакансиям: шорт-лист, утверждение, отказ</li><li>Подбор свободных людей из базы и срочный поиск</li></ul><a class="btn light" href="#cabinet">Открыть кабинет<i data-ic="arrow"></i></a></div>
-      <div class="path p2"><span class="tag-sq">Сцена 04 / Б</span><h3>Съёмочной группе и актёрам</h3><ul><li>Один профиль вместо десятка сообщений: фото, портфолио, опыт</li><li>Свободные даты, чтобы предлагали только подходящие проекты</li><li>Отклик на проект одной кнопкой и отзывы после съёмок</li><li>Своя техника не простаивает: её можно сдать в аренду</li></ul><a class="btn" href="#join">Создать профиль<i data-ic="arrow"></i></a></div>
+      <div class="path p1"><span class="tag-sq">Сцена 03 / А</span><h3>Продюсерам и режиссёрам</h3><ul><li>Проект с адресом, описанием и требованиями к каждой вакансии</li><li>Отклики по вакансиям: шорт-лист, утверждение, отказ</li><li>Подбор свободных людей из базы и срочный поиск</li></ul><a class="btn light" href="#cabinet">Открыть кабинет<i data-ic="arrow"></i></a></div>
+      <div class="path p2"><span class="tag-sq">Сцена 03 / Б</span><h3>Съёмочной группе и актёрам</h3><ul><li>Один профиль вместо десятка сообщений: фото, портфолио, опыт</li><li>Свободные даты, чтобы предлагали только подходящие проекты</li><li>Отклик на проект одной кнопкой и отзывы после съёмок</li><li class="rent-ui">Своя техника не простаивает: её можно сдать в аренду</li></ul><a class="btn" href="#join">Создать профиль<i data-ic="arrow"></i></a></div>
     </div>
   </div>
 </section>
@@ -1352,6 +1353,10 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     appId: "1:306034803375:web:78ae4f7329280e8d5d4a5a"
   };
   var FB_VER = "13.5.1";
+
+  // Раздел «Аренда техники» пока выключен. Чтобы вернуть его на сайт, поставьте true
+  var RENT = window.KADR_RENT || false;
+  document.body.classList.toggle("rent", RENT);
 
   // js/utils.js
   var $ = (s) => document.querySelector(s);
@@ -1893,7 +1898,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     const ri = mine ? mine.roles.findIndex((rl) => fitsRole(c, rl) && !rl.apps.some((a) => a.id === c.id)) : -1;
     const pf = c.link ? `<a class="btn red" href="${esc(/^https?:\/\//.test(c.link) ? c.link : "https://" + c.link)}" target="_blank" rel="noopener">${ic("play")}Открыть портфолио</a>` : `<button class="btn red" data-sample-pf>${ic("play")}Открыть портфолио</button>`;
     const wr = c.id === S.me ? "" : `<button class="btn ghost" data-write="${esc(c.id)}">★ ${myRev(c) ? "Изменить мой отзыв" : "Оставить отзыв"}</button>`;
-    const gives = S.rent.filter((g) => g.cid === c.id && g.kind === "give");
+    const gives = !RENT ? [] : S.rent.filter((g) => g.cid === c.id && g.kind === "give");
     openM(`<div class="pp-hero"><div class="pc-img pp-img">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : shot(c)}</div>
     <div class="pp-cap"><div class="ph-roles">${esc(c.roles.join(" / "))}</div><div class="ph-name">${esc(c.name)}</div>${laurel(c)}${isOpen(c) ? "" : OFF}</div></div>
   <dl class="credits pp-cred"><div><dt>Опыт</dt><dd>${years(+c.exp)}</dd></div><div><dt>Ставка</dt><dd>${money(c.rate)}<small> / смена</small></dd></div><div><dt>Город</dt><dd>${esc(c.city)}</dd></div>
@@ -2105,7 +2110,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     if (was) return;
     drop.dataset.mode = mode;
     drop.innerHTML = mode === "proj" && view() === "cabinet" ? `<p class="tk-dh">Мои проекты</p>` + S.mine.map((p) => `<button type="button" data-cab="${esc(p.id)}" class="${p.id === S.cur ? "on" : ""}"><b>${esc(p.title)}</b><span>${esc(p.type)} · ${dates(p)}</span></button>`).join("") : mode === "proj" ? `<p class="tk-dh">Перейти к проекту</p>` + pub().filter((p) => frameOf(p.id)).map((p) => `<button type="button" data-go="${esc(p.id)}" class="${p.id === curId ? "on" : ""}"><b>${esc(p.title)}</b><span>${esc(p.type)} · ${dates(p)}</span></button>`).join("") : `<p class="tk-dh">Разделы</p>
-       <a href="#specialists">Специалисты <sup>${visible().length}</sup></a><a href="#castings">Открытые проекты <sup>${pub().length}</sup></a><a href="#rent">Аренда техники</a>
+       <a href="#specialists">Специалисты <sup>${visible().length}</sup></a><a href="#castings">Открытые проекты <sup>${pub().length}</sup></a>${RENT ? '<a href="#rent">Аренда техники</a>' : ""}
        <a href="#cabinet">Кабинет продюсера</a><a href="#join">Мой профиль</a><a href="#settings">Настройки</a><a href="#urgent" class="hot">Срочный поиск</a>`;
     drop.hidden = false;
     btn.setAttribute("aria-expanded", "true");
@@ -2932,7 +2937,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     }
     const me = S.me && byId(S.me);
     $("#sDel").disabled = !me;
-    $("#sDelTxt").textContent = me ? "профиль, фото, отклики и объявления исчезнут из базы" : "профиля пока нет";
+    $("#sDelTxt").textContent = me ? "профиль, фото и отклики исчезнут из базы" : "профиля пока нет";
   };
   $("#setForm").addEventListener("change", (e) => {
     const el = e.target;
@@ -2956,7 +2961,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
       "продакшн": S.prod,
       "мои проекты": S.mine,
       "мои отклики": S.applied,
-      "мои объявления": S.rent.filter((g) => g.mine)
+      ...RENT ? { "мои объявления": S.rent.filter((g) => g.mine) } : {}
     }, null, 2);
   };
   $("#sDump").addEventListener("click", () => {
@@ -2984,7 +2989,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     const me = S.me && byId(S.me);
     if (!me) return;
     openM(`<div class="confirm"><h2>Удалить профиль?</h2>
-    <p>Профиль «${esc(me.name)}», фото, файлы, объявления о технике и ваши отклики исчезнут из базы KADR. Это нельзя отменить.</p>
+    <p>Профиль «${esc(me.name)}», фото, файлы и ваши отклики исчезнут из базы KADR. Это нельзя отменить.</p>
     <p class="note">Настройки и проекты в кабинете продюсера останутся.</p>
     <div class="acts"><button class="btn red" type="button" id="sDelYes">Да, удалить навсегда</button><button class="btn ghost" type="button" id="sDelNo">Отмена</button></div></div>`);
     $("#sDelNo").focus();
@@ -3167,9 +3172,9 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     const L = {
       profiles: query(collection(db, "profiles"), where("consent", "==", true)),
       projects: query(collection(db, "projects"), where("end", ">=", add(0))),
-      reviews: collection(db, "reviews"),
-      rent: collection(db, "rent")
+      reviews: collection(db, "reviews")
     };
+    if (RENT) L.rent = collection(db, "rent");
     if (uid) Object.assign(L, {
       own: doc(db, "profiles", uid), user: doc(db, "users", uid),
       myProjects: query(collection(db, "projects"), where("owner", "==", uid)),
@@ -3333,7 +3338,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
   ["#uCity", "#pCity", "#jCity", "#prCity"].forEach((s) => $(s).innerHTML = opts(CITIES));
   $("#jRoles").innerHTML = ROLE_GROUPS.map(([g, rs]) => `<span class="ck-h">${esc(g)}</span>` + rs.map((r) => `<label><input type="checkbox" value="${esc(r)}">${esc(r)}</label>`).join("")).join("");
   $("#uDate").value = add(1);
-  $("#reset").addEventListener("click", () => confirmM("Сбросить всё?", "Ваш профиль, проекты, отзывы, объявления и настройки в этом браузере удалятся, останутся только примеры.", "Да, сбросить", () => {
+  $("#reset").addEventListener("click", () => confirmM("Сбросить всё?", "Ваш профиль, проекты, отзывы и настройки в этом браузере удалятся, останутся только примеры.", "Да, сбросить", () => {
     resetData();
     resetJoin();
     render();
@@ -3354,7 +3359,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     $("#nProj").textContent = pub().length;
   });
   var DARK2 = ["home", "specialists", "castings", "rent"];
-  var VIEWS = ["home", "specialists", "castings", "rent", "cabinet", "urgent", "join", "settings"];
+  var VIEWS = ["home", "specialists", "castings", ...RENT ? ["rent"] : [], "cabinet", "urgent", "join", "settings"];
   var route = () => {
     closeM();
     const deep = location.hash.match(/^#([pu])-([\w-]{1,80})$/);
