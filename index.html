@@ -917,6 +917,12 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
 .pw li.ok::before{content:"✓"}
 .pw-show{display:inline-flex;align-items:center;gap:9px;justify-self:start;margin-top:-6px;font-size:14px;color:var(--mute);cursor:pointer}
 .pw-show input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--red)}
+.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rates label{display:grid;gap:6px}
+.rates label span{color:var(--ink)}
+.rlist{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.rlist li{display:flex;justify-content:space-between;gap:14px}
+.rlist b{font-weight:600;white-space:nowrap}
 .netmsg{padding:12px max(4vw,18px);background:var(--paper2);color:var(--ink);text-align:center;font-size:14.5px}
 .netmsg[hidden]{display:none}
 .st.acc{background:var(--okbg);color:var(--ok)}
@@ -1278,7 +1284,7 @@ body.dk .search label:hover{background:#3b3733}
         <div class="form">
           <div class="f full"><span class="req">Профессия</span><div class="checks" id="jRoles"></div></div>
           <label class="f"><span class="req">Опыт в профессии, лет</span><input type="number" id="jExp" min="0"></label>
-          <label class="f"><span class="req">Ставка за смену, ₸</span><input type="number" id="jRate" min="0" step="1000"></label>
+          <div class="f full"><span class="req">Ставка за смену, ₸</span><div class="rates" id="jRates"></div></div>
           <label class="f full"><span class="req">Навыки</span><input id="jSkills" placeholder="Через запятую: съёмка с рук, ночная съёмка, работа со стедикамом"></label>
           <label class="f full hidden" id="jGearBox"><span class="req">Техника</span><input id="jGear" placeholder="Камера, оптика, звук, свет, ПО — что есть своего"></label>
           <div class="full hidden" id="jActBox"><div class="rowbox">
@@ -1318,7 +1324,7 @@ body.dk .search label:hover{background:#3b3733}
       <div class="fs">
         <div class="fs-h"><span class="n">06</span><h2>Предпочтения</h2></div>
         <div class="form">
-          <div class="f full"><span>Какие проекты интересны</span><div class="checks" id="jTypes"></div><span class="note">Такие проекты будут первыми в «Открытых проектах». Ставку берём из поля «Ставка за смену».</span></div>
+          <div class="f full"><span>Какие проекты интересны</span><div class="checks" id="jTypes"></div><span class="note">Такие проекты будут первыми в «Открытых проектах». Ставку берём из поля «Ставка за смену» для вашей профессии.</span></div>
           <div class="f full"><span>Готовность к выездам</span><div class="checks" id="jTravel"></div></div>
         </div>
       </div>
@@ -1506,6 +1512,7 @@ body.dk .search label:hover{background:#3b3733}
         c("c15", "Бекзат Омаров", ["Линейный продюсер", "Исполнительный продюсер"], "Астана", 5, 6e4, ["смета", "локации и разрешения", "логистика"], "", "@bekzat_line", [[1, 45]], [{ p: "Реклама автомобиля", r: "Линейный продюсер", w: "2026-07", where: "Астана" }], "", [{ by: "Реклама авто", s: 4, t: "Уложились в смету, один раз поменялась локация." }])
       ].map((x) => {
         x.reviews.forEach((v, i) => v.k = K10[x.id][i]);
+        if (x.id === "c6") x.prefs = { types: [], travel: [], rates: [{ role: "Монтажёр", rate: 35e3 }, { role: "Колорист", rate: 45e3 }] };
         return x;
       }),
       rent: [
@@ -1697,6 +1704,14 @@ body.dk .search label:hover{background:#3b3733}
     const l = c.reviews.filter((v) => v.k);
     return l.length ? l.reduce((a, v) => a + v.k[k], 0) / l.length : null;
   };
+  // Ставка за конкретную профессию. c.rate: самая низкая, она же у старых профилей с одной ставкой на всё
+  var rateFor = (c, role) => c.prefs?.rates?.find((x) => x.role === role)?.rate || c.rate;
+  // Для карточки: ставка нужной профессии, а если профессия не выбрана и ставки разные, то «от …»
+  var rateTxt = (c, role) => {
+    if (role && c.roles.includes(role)) return money(rateFor(c, role));
+    const l = c.roles.map((x) => rateFor(c, x));
+    return (new Set(l).size > 1 ? "от " : "") + money(Math.min(...l));
+  };
   var txtOf = (v) => v.t === "Без комментария" ? "" : v.t;
   var freeOn = (c, day) => c.free.some(([a, b]) => day >= a && day <= b);
   var freeRange = (c, a, b) => range(a, b).every((d) => freeOn(c, d));
@@ -1775,7 +1790,7 @@ body.dk .search label:hover{background:#3b3733}
   var LAUREL = '<svg viewBox="-2 0 20 40" aria-hidden="true"><path d="M14 38C6 31 3 21 6 6"/><path d="M5.5 11C2.5 10 .5 7 .5 4c3 1 5 4 5 7ZM4.5 18C1.5 18-.5 15-1 12c3 0 5 3 5.5 6ZM5.5 25c-3 1-5.5-1-6.5-4 3-1 5.5 1 6.5 4ZM8.5 31c-2 2-5.5 1.5-7-.5 2.5-2 5.5-1.5 7 .5ZM6.5 11c2-2.5 5-3 7-2-1 3-4 4-7 2ZM5.5 18c2-2 5-2 7-1-1 3-5 3.5-7 1ZM6.5 25c2-1.5 5-1 7 1-2 2-5 2-7-1Z"/></svg>';
   // Знак получает тот, у кого средняя оценка 9 и выше
   var laurel = (c) => rat(c) >= 9 ? `<span class="laurel">${LAUREL}<span>Высокий<br>рейтинг</span>${LAUREL}</span>` : "";
-  var crewCard = (c) => {
+  var crewCard = (c, role) => {
     const r = rat(c);
     const f = freeOn(c, add(0));
     const nf = nextFree(c);
@@ -1786,7 +1801,7 @@ body.dk .search label:hover{background:#3b3733}
     <span class="by">${esc(c.roles.join(" / "))}</span>
     <b class="cname">${esc(c.name)}</b>
     ${laurel(c)}
-    <dl class="credits sm"><div><dt>Опыт</dt><dd>${years(+c.exp)}</dd></div><div><dt>Ставка</dt><dd>${money(c.rate)}<small>/смена</small></dd></div><div><dt>Город</dt><dd>${esc(c.city)}</dd></div></dl>
+    <dl class="credits sm"><div><dt>Опыт</dt><dd>${years(+c.exp)}</dd></div><div><dt>Ставка</dt><dd>${rateTxt(c, role)}<small>/смена</small></dd></div><div><dt>Город</dt><dd>${esc(c.city)}</dd></div></dl>
     <div class="tags">${c.skills.slice(0, 3).map((s) => `<span class="tag">${esc(s)}</span>`).join("")}</div>
     <div class="cf">${f ? '<span class="pill free">Свободен(а) сегодня</span>' : `<span class="pill busy">Свободен(а) с ${nf ? fd(nf) : "—"}</span>`}
     ${r ? `<span class="rate"><b>★ ${r}</b>/10 · ${c.reviews.length}</span>` : '<span class="rate">нет отзывов</span>'}</div>
@@ -1956,7 +1971,7 @@ body.dk .search label:hover{background:#3b3733}
     const gives = !RENT ? [] : S.rent.filter((g) => g.cid === c.id && g.kind === "give");
     openM(`<div class="pp-hero"><div class="pc-img pp-img">${c.photo ? `<img src="${esc(c.photo)}" alt="">` : shot(c)}</div>
     <div class="pp-cap"><div class="ph-roles">${esc(c.roles.join(" / "))}</div><div class="ph-name">${esc(c.name)}</div>${laurel(c)}${isOpen(c) ? "" : OFF}</div></div>
-  <dl class="credits pp-cred"><div><dt>Опыт</dt><dd>${years(+c.exp)}</dd></div><div><dt>Ставка</dt><dd>${money(c.rate)}<small> / смена</small></dd></div><div><dt>Город</dt><dd>${esc(c.city)}</dd></div>
+  <dl class="credits pp-cred"><div><dt>Опыт</dt><dd>${years(+c.exp)}</dd></div><div><dt>Ставка</dt><dd>${new Set(c.roles.map((x) => rateFor(c, x))).size > 1 ? `<ul class="rlist">${c.roles.map((x) => `<li><span>${esc(x)}</span><b>${money(rateFor(c, x))}</b></li>`).join("")}</ul>` : `${rateTxt(c)}<small> / смена</small>`}</dd></div><div><dt>Город</dt><dd>${esc(c.city)}</dd></div>
     <div><dt>Telegram</dt><dd>${tgShown(c)}</dd></div><div><dt>Рейтинг</dt><dd class="${r ? "star" : ""}">${r ? "★ " + r + " из 10 · отзывов: " + c.reviews.length : "пока нет отзывов"}</dd></div></dl>
   <div class="acts">${pf}${ri >= 0 ? `<button class="btn ghost" data-inv="${esc(c.id)}|${ri}">${ic("plus")}Пригласить в «${esc(mine.title)}»</button>` : ""}${wr}</div>
   <h3>Навыки</h3><div class="tags">${c.skills.map((s) => `<span class="tag">${esc(s)}</span>`).join("")}</div>
@@ -2200,7 +2215,7 @@ body.dk .search label:hover{background:#3b3733}
     const q = $("#q").value.trim().toLowerCase(), role = $("#fRole").value, city = $("#fCity").value, day = $("#fDate").value;
     const list = visible().filter((c) => (!role || c.roles.includes(role)) && (!city || c.city === city) && (!day || freeOn(c, day)) && (!q || [c.name, c.gear, c.skills.join(" "), c.roles.join(" ")].join(" ").toLowerCase().includes(q)));
     $("#crewCount").textContent = `Найдено: ${list.length}`;
-    $("#crewGrid").innerHTML = list.length ? list.map(crewCard).join("") : visible().length ? '<div class="empty">Никого не нашли. Попробуйте другую дату или профессию.</div>' : emptyCta("В каталоге пока никого нет.", "join", "Создать первый профиль");
+    $("#crewGrid").innerHTML = list.length ? list.map((c) => crewCard(c, role)).join("") : visible().length ? '<div class="empty">Никого не нашли. Попробуйте другую дату или профессию.</div>' : emptyCta("В каталоге пока никого нет.", "join", "Создать первый профиль");
     circleFree("#crewGrid");
     reveal();
   };
@@ -2222,7 +2237,7 @@ body.dk .search label:hover{background:#3b3733}
     $("#hProj").innerHTML = PB.slice(0, 3).map(frame).join("") || emptyCta("Проектов пока нет. Ваш может стать первым.", "cabinet", "Разместить проект");
     $("#hRent").innerHTML = S.rent.filter((g) => g.kind === "give").slice(0, 4).map(gearCard).join("") || emptyCta("Объявлений пока нет. Сдайте свою камеру, свет или звук.", "rent", "Разместить объявление");
     const wk = visible().filter((c) => range(add(0), add(6)).some((d) => freeOn(c, d))).slice(0, 4);
-    $("#hFree").innerHTML = wk.map(crewCard).join("") || (visible().length ? emptyCta("На этой неделе все заняты. Посмотрите другие даты.", "specialists", "Открыть каталог") : emptyCta("KADR только открылся. Создайте профиль, и продюсеры увидят вас первыми.", "join", "Создать профиль"));
+    $("#hFree").innerHTML = wk.map((c) => crewCard(c)).join("") || (visible().length ? emptyCta("На этой неделе все заняты. Посмотрите другие даты.", "specialists", "Открыть каталог") : emptyCta("KADR только открылся. Создайте профиль, и продюсеры увидят вас первыми.", "join", "Создать профиль"));
     circleFree("#hFree");
     const all = S.crew.flatMap((c) => c.reviews.map((v) => ({ ...v, c }))).filter((v) => !v.mine && txtOf(v) && score(v) >= 9).sort((a, b) => a.t.length - b.t.length);
     const q = all[0];
@@ -2481,7 +2496,7 @@ body.dk .search label:hover{background:#3b3733}
     if (m) {
       const r = p.roles[+m.dataset.match];
       const list = visible().filter((c) => fitsRole(c, r) && c.city === p.city && freeRange(c, p.start, p.end) && !r.apps.some((a) => a.id === c.id));
-      openM(`<h2>${esc(r.role)}</h2><p class="note">Свободны все дни ${fd(p.start)}–${fd(p.end)}, город ${esc(p.city)}${r.req ? ", подходят по требованиям" : ""}, ещё не откликались</p>` + (list.length ? list.map((c) => `<div class="app"><div data-open="${esc(c.id)}" style="cursor:pointer">${who(c)}</div><span class="pay">${money(c.rate)}</span><button class="btn red sm" data-addinv="${+m.dataset.match}|${esc(c.id)}">Пригласить</button></div>`).join("") : '<div class="empty">Подходящих свободных людей в базе нет. Попробуйте срочный поиск или разошлите ссылку.</div>'));
+      openM(`<h2>${esc(r.role)}</h2><p class="note">Свободны все дни ${fd(p.start)}–${fd(p.end)}, город ${esc(p.city)}${r.req ? ", подходят по требованиям" : ""}, ещё не откликались</p>` + (list.length ? list.map((c) => `<div class="app"><div data-open="${esc(c.id)}" style="cursor:pointer">${who(c)}</div><span class="pay">${rateTxt(c, r.role)}</span><button class="btn red sm" data-addinv="${+m.dataset.match}|${esc(c.id)}">Пригласить</button></div>`).join("") : '<div class="empty">Подходящих свободных людей в базе нет. Попробуйте срочный поиск или разошлите ссылку.</div>'));
       return;
     }
     const rv = e.target.closest("[data-rev]");
@@ -2592,7 +2607,7 @@ body.dk .search label:hover{background:#3b3733}
     const list = visible().filter((c) => c.roles.includes(role) && c.city === city && freeOn(c, day));
     $("#uNum").textContent = list.length;
     $("#uTxt").textContent = ` ${pl(list.length, "человек свободен", "человека свободны", "человек свободны")} ${fd(day)} · ${role} · ${city}`;
-    $("#uGrid").innerHTML = list.length ? list.map(crewCard).join("") : '<div class="empty">В базе нет свободных людей на эту дату. Попробуйте соседнюю дату или другой город.</div>';
+    $("#uGrid").innerHTML = list.length ? list.map((c) => crewCard(c, role)).join("") : '<div class="empty">В базе нет свободных людей на эту дату. Попробуйте соседнюю дату или другой город.</div>';
   };
   ["#uRole", "#uCity", "#uDate"].forEach((s) => $(s).addEventListener("input", renderUrg));
   $("#uForm").addEventListener("submit", (e) => {
@@ -2807,8 +2822,18 @@ body.dk .search label:hover{background:#3b3733}
     renderHist();
   });
   var jRolesSel = () => $$("#jRoles input:checked").map((i) => i.value);
+  // Своя ставка на каждую выбранную профессию. jRate помнит введённое, даже если галочку сняли и вернули
+  var jRate = {};
+  var renderRates = () => {
+    const rs = jRolesSel();
+    $("#jRates").innerHTML = rs.length ? rs.map((x) => `<label><span>${esc(x)}</span><input type="number" min="0" step="1000" inputmode="numeric" data-rate="${esc(x)}" value="${esc(jRate[x] ?? "")}"></label>`).join("") : '<span class="note">Сначала выберите профессию выше</span>';
+  };
+  $("#jRates").addEventListener("input", (e) => {
+    if (e.target.dataset.rate) jRate[e.target.dataset.rate] = e.target.value;
+  });
   var toggleJ = () => {
     const rs = jRolesSel();
+    renderRates();
     $("#jGearBox").classList.toggle("hidden", !rs.some((r) => GEAR.includes(r)));
     $("#jActBox").classList.toggle("hidden", !rs.includes(ACT));
     $("#jEduBox").classList.toggle("hidden", $("#jEdu").value !== "yes");
@@ -2861,7 +2886,7 @@ body.dk .search label:hover{background:#3b3733}
       $("#jName").value = c.name;
       $("#jCity").value = c.city;
       $("#jExp").value = c.exp;
-      $("#jRate").value = c.rate;
+      jRate = Object.fromEntries(c.roles.map((x) => [x, rateFor(c, x)]));
       $("#jSkills").value = c.skills.join(", ");
       $("#jGear").value = c.gear;
       $("#jLink").value = c.link;
@@ -2890,6 +2915,7 @@ body.dk .search label:hover{background:#3b3733}
     jFiles = [];
     jFree = [];
     jHist = [];
+    jRate = {};
     $("#jForm").reset();
   };
   $("#jForm").addEventListener("submit", (e) => {
@@ -2901,7 +2927,8 @@ body.dk .search label:hover{background:#3b3733}
     if (!v("#jName")) err.push("имя");
     if (!roles.length) err.push("профессия");
     if (v("#jExp") === "" || +v("#jExp") < 0) err.push("опыт в годах");
-    if (!(+v("#jRate") > 0)) err.push("ставка");
+    const noRate = roles.filter((x) => !(+jRate[x] > 0));
+    if (noRate.length) err.push("ставка (" + noRate.join(", ").toLowerCase() + ")");
     if (!v("#jSkills")) err.push("навыки");
     if (roles.some((r) => GEAR.includes(r)) && !v("#jGear")) err.push("техника");
     if (roles.includes(ACT) && (!v("#jSex") || !v("#jAmin") || !v("#jAmax") || +v("#jAmin") > +v("#jAmax") || !v("#jH") || !v("#jLook"))) err.push("актёрские данные");
@@ -2930,7 +2957,7 @@ body.dk .search label:hover{background:#3b3733}
       city: v("#jCity"),
       roles,
       exp: +v("#jExp"),
-      rate: +v("#jRate"),
+      rate: Math.min(...roles.map((x) => +jRate[x])),
       skills: v("#jSkills").split(",").map((s) => s.trim()).filter(Boolean),
       gear: roles.some((r) => GEAR.includes(r)) ? v("#jGear") : "",
       link: v("#jLink"),
@@ -2943,7 +2970,7 @@ body.dk .search label:hover{background:#3b3733}
       edu: v("#jEdu") === "yes" ? v("#jEduT") : "",
       actor: roles.includes(ACT) ? { sex: v("#jSex"), amin: +v("#jAmin"), amax: +v("#jAmax"), h: +v("#jH"), look: v("#jLook") } : null,
       open: $("#jOpen").checked,
-      prefs: { types: picked("#jTypes"), travel: picked("#jTravel") }
+      prefs: { types: picked("#jTypes"), travel: picked("#jTravel"), rates: roles.map((x) => ({ role: x, rate: +jRate[x] })) }
     });
     S.set.consent = true;
     save();
@@ -3080,7 +3107,7 @@ body.dk .search label:hover{background:#3b3733}
     photo: /^data:image\//.test(d.photo) ? d.photo : null, sample: false, free: arr(d.free).map((x) => [day(x?.a), day(x?.b)]).filter(([a, b]) => a && b),
     hist: arr(d.hist).map((h) => ({ p: str(h?.p), r: str(h?.r), w: /^\d{4}-\d{2}$/.test(h?.w) ? h.w : "", where: str(h?.where) })), edu: str(d.edu),
     actor: d.actor ? { sex: str(d.actor.sex), amin: num(d.actor.amin), amax: num(d.actor.amax), h: num(d.actor.h), look: str(d.actor.look) } : null,
-    open: d.open !== false, prefs: { types: strs(d.prefs?.types), travel: strs(d.prefs?.travel) }, reviews: []
+    open: d.open !== false, prefs: { types: strs(d.prefs?.types), travel: strs(d.prefs?.travel), rates: arr(d.prefs?.rates).map((x) => ({ role: str(x?.role), rate: num(x?.rate) })) }, reviews: []
   });
   var inProject = (id, d) => ({
     id, owner: str(d.owner), title: str(d.title), type: str(d.type), city: str(d.city), addr: str(d.addr), start: day(d.start) || add(0), end: day(d.end) || add(0), desc: str(d.desc), producer: str(d.producer),
