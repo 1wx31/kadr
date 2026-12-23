@@ -89,6 +89,9 @@ textarea{min-height:110px;resize:vertical}
 select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:40px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b665e' stroke-width='2' stroke-linecap='round'><path d='m6 9 6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 14px center;background-size:15px}
 input[type=file]{padding:9px;min-height:auto;cursor:pointer;color:var(--mute);font-size:14px}
 input[type=file]::file-selector-button{font:500 13px var(--ft);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 15px;margin-right:12px;cursor:pointer}
+.at{position:relative;display:block}
+.at::before{content:"@";position:absolute;left:14px;top:50%;transform:translateY(-52%);color:var(--mute);font:500 16px/1 var(--ft);pointer-events:none}
+.at input{padding-left:34px}
 .err{color:var(--red);font-weight:500;font-size:14px}
 
 /* ===== Шапка ===== */
@@ -1219,7 +1222,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
           <div class="f full"><span class="req">Фото</span><div class="photo"><div class="pv" id="jPv">нет фото</div><div style="display:grid;gap:8px"><input type="file" id="jPhoto" accept="image/*"><span class="note">Портретное фото при хорошем свете. Для актёров обязательно без фильтров.</span></div></div></div>
           <label class="f"><span class="req">Имя и фамилия</span><input id="jName"></label>
           <label class="f"><span class="req">Город</span><select id="jCity"></select></label>
-          <label class="f"><span class="req">Telegram</span><input id="jTg" placeholder="@username"></label>
+          <label class="f"><span class="req">Telegram</span><span class="at"><input id="jTg" autocapitalize="none" autocorrect="off" spellcheck="false" data-tg placeholder="username"></span></label>
         </div>
       </div>
 
@@ -1404,6 +1407,11 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
   };
   var years = (n) => n + " " + pl(n, "год", "года", "лет");
+  // Ник без собачки: понимает «ник», «@ник» и ссылку t.me/ник
+  var tgName = (v) => String(v ?? "").trim().replace(/^(https?:\/\/)?(www\.)?(t\.me|telegram\.me)\//i, "").replace(/^@+/, "").replace(/[/?].*$/, "").trim();
+  document.addEventListener("focusout", (e) => {
+    if (e.target.matches?.("[data-tg]")) e.target.value = tgName(e.target.value);
+  });
   var kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " МБ" : Math.max(1, Math.round(n / 1024)) + " КБ";
   var opts = (arr, all) => (all ? `<option value="">${all}</option>` : "") + arr.map((x) => `<option>${esc(x)}</option>`).join("");
 
@@ -2585,7 +2593,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
       <label class="f gf-d"><span>по</span><input id="gfB" type="date" value="${esc(d.to || "")}"></label>
       <label class="f full"><span>Описание</span><textarea id="gfD" maxlength="400" placeholder="Комплект, состояние, залог, доставка">${esc(d.desc)}</textarea></label>
       <label class="f"><span class="req">Ваше имя</span><input id="gfW" maxlength="60" value="${esc(gWho(d) === "Без имени" ? "" : gWho(d))}" ${me ? "readonly" : ""}></label>
-      <label class="f"><span class="req">Telegram</span><input id="gfTg" value="${esc(d.tg)}" placeholder="@username"></label>
+      <label class="f"><span class="req">Telegram</span><span class="at"><input id="gfTg" value="${esc(tgName(d.tg))}" autocapitalize="none" autocorrect="off" spellcheck="false" data-tg placeholder="username"></span></label>
       <p class="note full">Telegram из объявления увидят все.</p>
       <span class="err full" id="gfErr" role="alert"></span>
       <div class="acts full"><button class="btn red" type="submit">${g ? "Сохранить" : "Разместить"}</button></div>
@@ -2627,12 +2635,12 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     if (!(+v("#gfP") > 0)) err.push(need ? "бюджет" : "цена");
     if (need && v("#gfA") && v("#gfB") && v("#gfB") < v("#gfA")) err.push("конец раньше начала");
     if (!v("#gfW")) err.push("имя");
-    if (!/^@[A-Za-z0-9_]{5,32}$/.test(v("#gfTg"))) err.push("Telegram в формате @username");
+    if (!/^@[A-Za-z0-9_]{5,32}$/.test("@" + tgName(v("#gfTg")))) err.push("Telegram (ник от 5 символов: латинские буквы, цифры и _)");
     if (err.length) {
       $("#gfErr").textContent = "Заполните: " + err.join(", ");
       return;
     }
-    const d = { kind, cat: v("#gfC"), title: v("#gfT"), price: +v("#gfP"), city: v("#gfCity"), desc: v("#gfD"), who: v("#gfW"), tg: v("#gfTg"), from: need ? v("#gfA") || v("#gfB") : "", to: need ? v("#gfB") || v("#gfA") : "", cid: S.me || null, mine: true };
+    const d = { kind, cat: v("#gfC"), title: v("#gfT"), price: +v("#gfP"), city: v("#gfCity"), desc: v("#gfD"), who: v("#gfW"), tg: "@" + tgName(v("#gfTg")), from: need ? v("#gfA") || v("#gfB") : "", to: need ? v("#gfB") || v("#gfA") : "", cid: S.me || null, mine: true };
     const old = S.rent.find((g) => g.id === e.target.dataset.id);
     if (old) Object.assign(old, d);
     else S.rent.unshift({ id: newId("g"), ...d });
@@ -2815,7 +2823,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
       $("#jSkills").value = c.skills.join(", ");
       $("#jGear").value = c.gear;
       $("#jLink").value = c.link;
-      $("#jTg").value = c.tg;
+      $("#jTg").value = tgName(c.tg);
       $("#jEdu").value = c.edu ? "yes" : "no";
       $("#jEduT").value = c.edu || "";
       if (c.actor) {
@@ -2856,7 +2864,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     if (roles.some((r) => GEAR.includes(r)) && !v("#jGear")) err.push("техника");
     if (roles.includes(ACT) && (!v("#jSex") || !v("#jAmin") || !v("#jAmax") || +v("#jAmin") > +v("#jAmax") || !v("#jH") || !v("#jLook"))) err.push("актёрские данные");
     if (!v("#jLink")) err.push("ссылка на портфолио");
-    if (!/^@[A-Za-z0-9_]{5,32}$/.test(v("#jTg"))) err.push("Telegram в формате @username");
+    if (!/^@[A-Za-z0-9_]{5,32}$/.test("@" + tgName(v("#jTg")))) err.push("Telegram (ник от 5 символов: латинские буквы, цифры и _)");
     const fr = jFree.filter((r) => r.a && r.b && r.b >= r.a);
     if (!fr.length) err.push("хотя бы один период, когда вы свободны");
     const hs = jHist.filter((h) => h.p.trim() && h.r.trim() && h.w && h.where.trim());
@@ -2885,7 +2893,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
       gear: roles.some((r) => GEAR.includes(r)) ? v("#jGear") : "",
       link: v("#jLink"),
       files: jFiles.slice(),
-      tg: v("#jTg"),
+      tg: "@" + tgName(v("#jTg")),
       photo: jPhoto,
       sample: false,
       free: fr.map((r) => [r.a, r.b]),
