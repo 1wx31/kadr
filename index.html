@@ -24,7 +24,7 @@
 :root{
   color-scheme:light;
   --paper:#efece6; --paper2:#e4dfd6; --white:#f8f6f2;
-  --ink:#252321; --char:#2c2a27; --mute:#6b665e; --dim:#9b958a;
+  --ink:#252321; --char:#2c2a27; --mute:#6b665e; --dim:#777065;
   --hair:rgba(37,35,33,.14); --line:rgba(37,35,33,.28);
   --red:#a8423c; --red2:#913731; --redbg:rgba(168,66,60,.1); --redlt:#d49a92;
   --ok:#356b48; --okbg:rgba(53,107,72,.14); --okline:rgba(53,107,72,.35);   /* зелёный: «свободен» */
@@ -121,8 +121,6 @@ input[type=file]::file-selector-button{font:500 13px var(--ft);border:1px solid 
 .hero{position:relative;isolation:isolate;overflow-x:clip;color:var(--ink);background:
   radial-gradient(40% 50% at 4% 10%,rgba(196,110,98,.16),transparent 70%),
   radial-gradient(40% 40% at 96% 60%,rgba(214,186,140,.2),transparent 70%),var(--paper)}
-/* снизу бумага плавно уходит в графит «кинозала» */
-.hero::after{content:"";display:block;height:clamp(90px,10vw,150px);background:linear-gradient(var(--paper),var(--night))}
 .stage{position:relative;height:clamp(560px,calc(100svh - 64px),900px);overflow:hidden}
 
 /* Сетка кадров: клетки разного размера, тонкие бумажные зазоры, края растворяются в бумаге */
@@ -495,20 +493,20 @@ body.dk .haze{background:
 .vh::before,[data-view=home] .sec-h::before{filter:blur(.7px)}
 body.dk .grain{mix-blend-mode:screen;opacity:.06}
 
-/* Шапка и нижнее меню на тёмном. Пока на экране светлый первый экран главной (класс .lt) — шапка остаётся светлой */
-body.dk:not(.lt) .top{background:rgba(41,39,36,.82);border-bottom-color:var(--pline)}
-body.dk:not(.lt) .logo{color:var(--paper)}
-body.dk:not(.lt) .logo .lg-a{fill:var(--paper)}
-body.dk:not(.lt) .logo .lg-b{stroke:var(--night)}
-body.dk:not(.lt) .nav a{color:var(--pdim)}
-body.dk:not(.lt) .nav a:hover{color:var(--paper)}
-body.dk:not(.lt) .nav a.on{color:var(--paper);background:rgba(239,236,230,.08)}
+/* Шапка и нижнее меню на тёмном. */
+body.dk .top{background:rgba(41,39,36,.82);border-bottom-color:var(--pline)}
+body.dk .logo{color:var(--paper)}
+body.dk .logo .lg-a{fill:var(--paper)}
+body.dk .logo .lg-b{stroke:var(--night)}
+body.dk .nav a{color:var(--pdim)}
+body.dk .nav a:hover{color:var(--paper)}
+body.dk .nav a.on{color:var(--paper);background:rgba(239,236,230,.08)}
 .top,.top .logo,.nav a{transition:background .35s,color .35s,border-color .35s}
 @media(max-width:900px){
-  body.dk:not(.lt) .tabbar{background:rgba(38,36,34,.96);border-color:var(--pline)}
-  body.dk:not(.lt) .tabbar a{color:var(--pdim)}
-  body.dk:not(.lt) .tabbar a.on{color:var(--paper);background:rgba(239,236,230,.08)}
-  body.dk:not(.lt) .tabbar a.hot{color:#e08a80}
+  body.dk .tabbar{background:rgba(38,36,34,.96);border-color:var(--pline)}
+  body.dk .tabbar a{color:var(--pdim)}
+  body.dk .tabbar a.on{color:var(--paper);background:rgba(239,236,230,.08)}
+  body.dk .tabbar a.hot{color:#e08a80}
 }
 body.dk .btn.ghost{color:var(--paper);border-color:rgba(239,236,230,.3)}
 body.dk .btn.ghost:hover{border-color:var(--paper)}
@@ -543,10 +541,10 @@ body.dk .pen{stroke:var(--pen)}
 .band{background:var(--night2);border-block:1px solid var(--pline)}
 [data-view=home] .sec-h{position:relative;isolation:isolate;border-bottom-color:var(--pline)}
 [data-view=home] .sec-h::before{content:"";position:absolute;z-index:-1;inset:-56px -24px 0;background:var(--grid);-webkit-mask-image:linear-gradient(transparent,#000 45%,#000 75%,transparent);mask-image:linear-gradient(transparent,#000 45%,#000 75%,transparent)}
-[data-view=home] .sn{color:#e08a80}
-[data-view=home] .quote{background:var(--night2);border-color:var(--pline)}
-[data-view=home] .quote cite{color:var(--pdim)}
-[data-view=home] .qmark,[data-view=home] .quote cite .stars{color:#e08a80}
+body.dk [data-view=home] .sn{color:#e08a80}
+body.dk [data-view=home] .quote{background:var(--night2);border-color:var(--pline)}
+body.dk [data-view=home] .quote cite{color:var(--pdim)}
+body.dk [data-view=home] .qmark{color:#e08a80}
 [data-view=home] .path.p1{background:var(--char);border-top:1px solid var(--pline)}
 
 /* ----- Большие кадры проектов ----- */
@@ -620,7 +618,10 @@ body.dk .empty{border-color:rgba(239,236,230,.25);color:var(--psoft)}
 .th-img{display:block;aspect-ratio:16/10;overflow:hidden;border-radius:5px;background:var(--char);opacity:.55;transition:opacity .25s}
 .th-img svg{display:block;width:100%;height:100%}
 .th-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.thumb:hover,.thumb.on{color:var(--paper)}
+.thumb{color:var(--mute)}
+.thumb:hover,.thumb.on{color:var(--ink)}
+body.dk .thumb{color:var(--pdim)}
+body.dk :is(.thumb:hover,.thumb.on){color:var(--paper)}
 .thumb:hover .th-img,.thumb.on .th-img{opacity:1}
 .thumb.vf::after{inset:0;--l:14px}
 .thumb.vf:hover::after,.thumb.vf:focus-visible::after{inset:0}
@@ -841,7 +842,8 @@ div.sr{cursor:default}
 
 /* ===== Отзывы: звёзды с частичной заливкой, сводка, шкала 1-10 ===== */
 .stars{--c:var(--red);display:inline-block;color:transparent;background:linear-gradient(90deg,var(--c) var(--p,100%),rgba(127,120,110,.35) var(--p,100%));-webkit-background-clip:text;background-clip:text}
-.mod.dark .stars,[data-view=home] .quote cite .stars{--c:#e08a80;color:transparent}
+.mod.dark .stars,body.dk [data-view=home] .quote cite .stars{--c:#e08a80;color:transparent}
+.quote cite .stars{color:transparent}
 .rsum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;margin:4px 0 22px}
 .rs-n b{display:block;font:500 68px/.9 var(--fd)}
 .rs-n span{display:block;margin-top:8px;font:500 12px/1.4 var(--fm);color:var(--mute)}
@@ -964,6 +966,45 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
   .frame .pillbtn{justify-self:stretch}
   .fr-top{font-size:12px;letter-spacing:.08em}
 }
+
+/* =====================================================================
+   ТЁМНАЯ ТЕМА ЦЕЛИКОМ: формы, кабинет, настройки, окна и первый экран.
+   Здесь те же переменные, что в начале файла, только с тёмными значениями.
+   ===================================================================== */
+body.dk :is([data-view=cabinet],[data-view=urgent],[data-view=join],[data-view=settings],.filters,.vh-filter,.mod:not(.dark),.hero,.netmsg){color-scheme:dark;
+  --paper:#292724;--paper2:#403c38;--white:#33302c;--ink:#efece6;--mute:#bdb6aa;--dim:#a8a195;
+  --hair:rgba(239,236,230,.15);--line:rgba(239,236,230,.3);
+  --red:#e58f85;--redbg:rgba(229,143,133,.16);--ok:#a9d3b3;--okbg:rgba(53,107,72,.35);
+  --amb:#e8cb90;--ambbg:rgba(200,150,60,.2);--blu:#b3cbea;--blubg:rgba(90,130,190,.24)}
+/* Карточки людей и шапка проекта и так тёмные, им нужны исходные цвета */
+body.dk :is(.card,.sheet){--paper:#efece6;--ink:#252321;--red:#a8423c;--hair:rgba(239,236,230,.14)}
+body.dk .urg form{color:var(--ink);border-radius:14px}
+body.dk .btn:not(.ghost,.red,.light,.pillbtn):is([data-view=cabinet] *,[data-view=urgent] *,[data-view=join] *,[data-view=settings] *,.mod *,.hero *):hover{background:#fff}
+body.dk .btn.red{background:#a8423c;border-color:#a8423c;color:#fff}
+body.dk .btn.red:hover{background:#913731;border-color:#913731}
+body.dk :is([data-view=cabinet],[data-view=urgent],[data-view=join],[data-view=settings]) .btn.ghost,body.dk .mod:not(.dark) .btn.ghost{color:var(--ink);border-color:var(--line)}
+body.dk :is([data-view=cabinet],[data-view=urgent],[data-view=join],[data-view=settings]) .btn.ghost:hover{border-color:var(--ink)}
+body.dk .tabs .btn.ghost.on{color:#252321!important;background:#efece6}
+body.dk [data-view] .btn.ghost.danger{color:var(--red);border-color:rgba(229,143,133,.5)}
+body.dk .filters{background:rgba(51,48,44,.96)}
+body.dk .submit-bar{background:rgba(51,48,44,.96)}
+body.dk .mod:not(.dark){background:#2d2a27}
+body.dk .sw input:checked+i{background:#a8423c}
+body.dk .sc10 label:has(input:checked) span,body.dk .sc10 label:has(~label input:checked) span{background:#a8423c;border-color:#a8423c}
+body.dk .checks input,body.dk .consent input{accent-color:#e58f85}
+body.dk .off-lbl,body.dk .avail.is-off b::after{background:rgba(239,236,230,.14);color:var(--psoft)}
+body.dk .toast{background:#45413c;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+/* Первый экран главной */
+.hero .h-low{padding-bottom:clamp(50px,6vw,90px)}
+body.dk .h-center::before{background:radial-gradient(closest-side,rgba(41,39,36,.9) 40%,rgba(41,39,36,.62) 66%,transparent)}
+body.dk .mark-word{color:#efece6}
+body.dk .mark-word b{color:#c9564d}
+body.dk .rc .ri{filter:brightness(.92) saturate(.9)}
+body.dk :is(.h-geo,.h-news,.h-links){background:rgba(41,39,36,.86)}
+body.dk .h-pill:hover{background:#fff}
+body.dk .search{box-shadow:0 20px 50px rgba(0,0,0,.35)}
+body.dk .search label:hover{background:#3b3733}
+@media(max-width:760px){body.dk :is(.h-news,.h-links){background:none}}
 
 /* Для тех, у кого в системе выключена анимация */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -1312,7 +1353,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
         <h2>Интерфейс</h2>
         <div class="sr col"><span><b>Язык</b></span>
           <div class="seg" role="radiogroup" aria-label="Язык"><label><input type="radio" name="sLang" value="ru" data-set="lang">Русский</label><label class="soon"><input type="radio" name="sLang" value="kk" disabled>Қазақша <small>скоро</small></label><label class="soon"><input type="radio" name="sLang" value="en" disabled>English <small>скоро</small></label></div></div>
-        <div class="sr col"><span><b>Тема</b><small>«Тёмная» — витрины в стиле кинозала; формы и кабинет всегда светлые</small></span>
+        <div class="sr col"><span><b>Тема</b><small>меняется сразу на всём сайте</small></span>
           <div class="seg" role="radiogroup" aria-label="Тема"><label><input type="radio" name="sTheme" value="light" data-set="theme">Светлая</label><label><input type="radio" name="sTheme" value="dark" data-set="theme">Тёмная</label><label><input type="radio" name="sTheme" value="system" data-set="theme">Как в системе</label></div></div>
         <label class="sr"><span><b>Без анимаций</b><small>без плавных появлений, заставки и курсора «Смотреть»</small></span><span class="sw"><input type="checkbox" role="switch" data-set="noAnim"><i></i></span></label>
       </div>
@@ -2225,11 +2266,6 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     addEventListener("hashchange", () => setTimeout(() => $("#newp").scrollIntoView({ block: "start" })), { once: true });
     location.hash = "cabinet";
   });
-  if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => {
-    if ($('[data-view="home"]').hidden || !document.body.classList.contains("dk")) return;
-    document.body.classList.toggle("lt", en.isIntersecting);
-    document.querySelector("meta[name=theme-color]").content = en.isIntersecting ? "#efece6" : "#292724";
-  }, { rootMargin: "-64px 0px 0px 0px" }).observe($(".hero"));
   $("#hProj").addEventListener("click", (e) => {
     const f = e.target.closest(".frame");
     if (!f) return;
@@ -3366,7 +3402,6 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     $("#nCrew").textContent = visible().length;
     $("#nProj").textContent = pub().length;
   });
-  var DARK2 = ["home", "specialists", "castings", "rent"];
   var VIEWS = ["home", "specialists", "castings", ...RENT ? ["rent"] : [], "cabinet", "urgent", "join", "settings"];
   var route = () => {
     closeM();
@@ -3381,7 +3416,7 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     $$("[data-view]").forEach((s) => s.hidden = s.dataset.view !== v);
     $$("[data-v]").forEach((a) => a.classList.toggle("on", a.dataset.v === v));
     if (v === "settings") $$('.tabbar [href="#join"]').forEach((a) => a.classList.add("on"));
-    theme(v);
+    theme();
     if (v === "join") fillJoin();
     if (v === "settings") fillSettings();
     window.scrollTo(0, 0);
@@ -3392,11 +3427,11 @@ body.no-auth #jForm,body.no-auth #prodBox,body.no-auth #newp,body.no-auth #ptabs
     openShared();
   };
   window.addEventListener("hashchange", route);
-  var theme = (v = location.hash.slice(1) || "home") => {
-    const dk2 = DARK2.includes(v) && themeDark();
-    document.body.classList.toggle("dk", dk2);
-    document.body.classList.toggle("lt", v === "home");
-    document.querySelector("meta[name=theme-color]").content = dk2 && v !== "home" ? "#292724" : "#efece6";
+  // Тёмная тема красит все страницы сразу, цвета лежат в стилях «ТЁМНАЯ ТЕМА ЦЕЛИКОМ»
+  var theme = () => {
+    const on = themeDark();
+    document.body.classList.toggle("dk", on);
+    document.querySelector("meta[name=theme-color]").content = on ? "#292724" : "#efece6";
   };
   setThemeHook(() => theme());
   function fitMark() {
