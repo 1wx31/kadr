@@ -1256,7 +1256,7 @@ body.dk .search label:hover{background:#3b3733}
 <!-- ===== Мой профиль ===== -->
 <section data-view="join" hidden>
   <div class="wrap view narrow">
-    <div class="vh" data-ghost="Анкета"><div><span class="eyebrow">Анкета</span><h1 id="jTitle">Профиль в KADR</h1><p class="lead">Все поля со звёздочкой обязательны: продюсеры не рассматривают профили без фото, портфолио и контакта.</p></div><a class="btn ghost sm" href="#settings"><i data-ic="sliders"></i>Настройки</a></div>
+    <div class="vh" data-ghost="Анкета"><div><span class="eyebrow">Анкета</span><h1 id="jTitle">Профиль в KADR</h1><p class="lead">Все поля со звёздочкой обязательны: продюсеры не рассматривают профили без фото и контакта.</p></div><a class="btn ghost sm" href="#settings"><i data-ic="sliders"></i>Настройки</a></div>
     <div class="fs signin"><h2>Войдите, чтобы продолжить</h2><p>Профиль, отклики и отзывы сохраняются в вашем аккаунте.</p><button class="btn red" type="button" data-login>Войти или зарегистрироваться</button></div>
     <div class="fs mine-rev" id="jApps" hidden></div>
     <!-- Оценки и отзывы обо мне: видно, когда профиль создан -->
@@ -1300,7 +1300,7 @@ body.dk .search label:hover{background:#3b3733}
       <div class="fs">
         <div class="fs-h"><span class="n">03</span><h2>Портфолио</h2></div>
         <div class="form">
-          <label class="f full"><span class="req">Ссылка на портфолио или шоурил</span><input id="jLink" placeholder="https://vimeo.com/…"></label>
+          <label class="f full"><span>Ссылка на портфолио или шоурил, если есть</span><input id="jLink" placeholder="https://vimeo.com/…"></label>
           <div class="f full demo"><span>Файлы портфолио: резюме, фото, PDF</span><div class="drop" id="jDrop" tabindex="0" role="button"><i data-ic="upload"></i><span>Перетащите файлы сюда или нажмите, чтобы выбрать</span></div><input type="file" id="jFiles" multiple hidden><div class="flist" id="jFlist"></div></div>
         </div>
       </div>
@@ -2900,7 +2900,7 @@ body.dk .search label:hover{background:#3b3733}
       jRate = Object.fromEntries(c.roles.map((x) => [x, rateFor(c, x)]));
       $("#jSkills").value = c.skills.join(", ");
       $("#jGear").value = c.gear;
-      $("#jLink").value = c.link;
+      $("#jLink").value = linkOf(c.link);
       $("#jTg").value = tgName(c.tg);
       $("#jEdu").value = c.edu ? "yes" : "no";
       $("#jEduT").value = c.edu || "";
@@ -2943,7 +2943,7 @@ body.dk .search label:hover{background:#3b3733}
     if (!v("#jSkills")) err.push("навыки");
     if (roles.some((r) => GEAR.includes(r)) && !v("#jGear")) err.push("техника");
     if (roles.includes(ACT) && (!v("#jSex") || !v("#jAmin") || !v("#jAmax") || +v("#jAmin") > +v("#jAmax") || !v("#jH") || !v("#jLook"))) err.push("актёрские данные");
-    if (!linkOf(v("#jLink"))) err.push(v("#jLink") ? "рабочая ссылка на портфолио (например, instagram.com/ник)" : "ссылка на портфолио");
+    if (v("#jLink") && !linkOf(v("#jLink"))) err.push("рабочая ссылка на портфолио (например, instagram.com/ник) или пустое поле");
     if (!/^@[A-Za-z0-9_]{5,32}$/.test("@" + tgName(v("#jTg")))) err.push("Telegram (ник от 5 символов: латинские буквы, цифры и _)");
     const fr = jFree.filter((r) => r.a && r.b && r.b >= r.a);
     if (!fr.length) err.push("хотя бы один период, когда вы свободны");
